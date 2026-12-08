@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathFAD prof</title>
+<meta name="theme-color" content="#1B2540">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MathFAD">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: appli de sport sobre, encourageante, jamais enfantine
+IDEA: une ascension vers l'Olympe, parcours d'un cahier de maths
+PICTURE: la montée des 10 emblèmes et le parcours à cocher
+COLOUR and TYPE: bleu nuit, or, blanc; Manrope
+LAYOUT: colonne mobile pour l'élève, tableau large pour le prof
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#F2F3F7,#0E1322);--card:light-dark(#FFFFFF,#182036);--ink:light-dark(#141B2D,#EEF1F7);
+--muted:light-dark(#5B6478,#A7B0C4);--line:light-dark(#E2E5EC,#2A3450);--navy:#1B2540;--gold:#C9A227;
+--goldsoft:light-dark(#FBF0C9,#3A3215);--golddeep:light-dark(#7A5E0E,#F1D77A);--ok:light-dark(#1F7A4D,#6FD3A0);
+--oksoft:light-dark(#E2F4EA,#16332A);--warn:light-dark(#A4461F,#F3A783);--warnsoft:light-dark(#FCE9DF,#3A2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:16px}html.big{font-size:19px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.demo{background:light-dark(#E8EAF0,#0A0F1C);border-bottom:1px solid var(--line);padding:8px max(4vw,12px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.85rem;color:var(--muted)}
+.demo b{color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:7px 14px;min-height:36px}
+.seg button.on{background:var(--navy);color:#fff}
+.demo select,.demo .lnk{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;min-height:36px}
+.lnk{background:none;border:0;text-decoration:underline;color:var(--muted)}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px 60px}
+.wide{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+.hero{background:var(--navy);color:#fff;padding:18px max(4vw,16px) 22px}
+.hero .in{max-width:520px;margin:0 auto}
+.brand{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:.2px}
+.brand span{color:var(--gold)}
+.brand small{font-weight:500;color:#AEB7CC;font-size:.72rem;display:block}
+.iconbtn{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:10px;min-width:44px;min-height:40px;font-weight:700}
+.me{display:flex;gap:14px;align-items:center;margin-top:16px}
+.me h1{margin:0;font-size:1.6rem;line-height:1.1}
+.me p{margin:2px 0 0;color:#C9D0E0;font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:1.35rem;line-height:1.2}
+.stat span{font-size:.75rem;color:rgba(255,255,255,.85)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card h2{margin:0 0 10px;font-size:1.08rem}
+.sub{color:var(--muted);font-size:.85rem;margin:-6px 0 10px}
+.rappel{background:var(--goldsoft);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin-top:14px;color:var(--golddeep);font-weight:600}
+.big-btn{display:block;width:100%;border:0;border-radius:16px;background:var(--gold);color:#1B2540;font-weight:800;font-size:1.15rem;padding:18px;min-height:64px;box-shadow:0 2px 0 #9C7C14}
+.big-btn:active{transform:translateY(1px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.sec-btn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;min-height:56px;font-weight:700}
+.done-today{text-align:center;color:var(--ok);font-weight:700;margin-top:8px;font-size:.9rem}
+.climb{list-style:none;margin:0;padding:0;position:relative}
+.climb li{display:flex;align-items:center;gap:12px;padding:6px 0;position:relative}
+.climb li::before{content:"";position:absolute;left:25px;top:-6px;bottom:50%;width:4px;background:var(--line)}
+.climb li:first-child::before{display:none}
+.climb li.got::before{background:var(--gold)}
+.climb .bd{width:54px;height:54px;flex:none;position:relative;z-index:1;border:0;background:none;padding:0}
+.climb .nm{font-weight:700}
+.climb .lv{color:var(--muted);font-size:.8rem}
+.climb li.cur .nm{font-size:1.1rem}
+.here{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;font-size:.7rem;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:999px}
+.weeks{display:flex;flex-wrap:wrap;gap:5px}
+.wk{width:20px;height:20px;border-radius:6px;border:2px solid var(--line)}
+.wk.on{background:var(--gold);border-color:var(--gold)}
+.wk.now{outline:2px solid var(--navy);outline-offset:1px}
+.legend{display:flex;gap:14px;color:var(--muted);font-size:.78rem;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--gold)}
+.legend span.off::before{background:none;border:2px solid var(--line)}
+details.ch{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+details.ch>summary{list-style:none;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-weight:700}
+details.ch>summary::-webkit-details-marker{display:none}
+.chrow{display:flex;justify-content:space-between;gap:10px}
+.chrow small{color:var(--muted);font-weight:600;white-space:nowrap}
+.secs{padding:0 12px 12px}
+.sec{border-top:1px solid var(--line);padding:10px 2px}
+.sec h3{margin:0 0 6px;font-size:.92rem}
+.step{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0}
+.step input{width:24px;height:24px;accent-color:var(--gold);flex:none}
+.step label{flex:1;cursor:pointer}
+.step label b{display:inline-block;min-width:5.6em}
+.step label span{color:var(--muted);font-size:.88rem}
+.vids{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.vid{display:inline-flex;align-items:center;gap:6px;background:#D93025;color:#fff;border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:700;text-decoration:none;min-height:36px}
+.jal{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px;flex-wrap:wrap}
+.jal .t{font-weight:700}
+.jal .d{color:var(--muted);font-size:.82rem}
+.pill{border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:700;white-space:nowrap}
+.pill.wait{background:var(--goldsoft);color:var(--golddeep)}
+.pill.ok{background:var(--oksoft);color:var(--ok)}
+.smallbtn{border:1px solid var(--gold);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;min-height:40px;font-size:.85rem}
+.troph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tr{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:.78rem;font-weight:700}
+.tr .e{font-size:1.4rem;display:block}
+.tr.off{opacity:.38;filter:grayscale(1)}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.feed li:first-child{border-top:0}
+.feed .when{color:var(--muted);font-size:.78rem;white-space:nowrap}
+.react{display:inline-block;background:var(--oksoft);color:var(--ok);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700;margin-top:4px}
+.fiches{display:grid;gap:8px}
+.fiches button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-weight:700;min-height:48px}
+.foot{color:var(--muted);font-size:.78rem;text-align:center;margin-top:22px}
+.sheet{position:fixed;inset:0;background:rgba(10,14,28,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.sheet .box{background:var(--card);border-radius:18px;max-width:520px;width:100%;padding:18px;max-height:88vh;overflow:auto}
+.sheet h2{margin:0 0 8px;font-size:1.2rem}
+.sheet textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px}
+.sheet .row{display:flex;gap:10px;margin-top:12px}
+.sheet .row button{flex:1}
+.choice{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choice button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 12px;min-height:40px}
+.choice button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;font-weight:700;min-height:48px}
+.celebrate{align-items:center}
+.celebrate .box{text-align:center;padding:28px 20px;background:var(--navy);color:#fff}
+.celebrate .box h2{font-size:1.9rem;color:var(--gold);margin:10px 0 4px}
+.celebrate .box p{color:#C9D0E0}
+.celebrate svg{width:120px;height:120px;animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(.3) rotate(-20deg);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.celebrate svg{animation:none}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:999px;padding:12px 18px;font-weight:700;z-index:60;max-width:92vw;text-align:center}
+/* prof */
+.phead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;padding:22px 0 6px}
+.phead h1{margin:0;font-size:1.7rem}
+.phead p{margin:2px 0 0;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{font-size:1.6rem;display:block;line-height:1.1}
+.kpi span{color:var(--muted);font-size:.82rem}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0;flex-wrap:wrap}
+.item:first-of-type{border-top:0}
+.item .who{font-weight:700}
+.item .what{color:var(--muted);font-size:.88rem}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.okbtn{border:0;background:var(--ok);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 10px;font-size:.8rem;min-height:36px}
+.teams{color:light-dark(#4B53BC,#A8AEF5);font-weight:700;text-decoration:none}
+.teams:hover{text-decoration:underline}
+.empty{color:var(--muted);font-size:.9rem;padding:6px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;color:var(--muted);font-weight:700;font-size:.8rem;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th button{background:none;border:0;padding:0;font-weight:700;color:inherit}
+th button.on{color:var(--ink)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.arch{opacity:.5}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.form label{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.form input,.form select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;min-height:44px;font-size:16px}
+.code{font-family:ui-monospace,Menlo,monospace;background:var(--goldsoft);color:var(--golddeep);border-radius:6px;padding:2px 6px;font-weight:700}
+@media (max-width:760px){.pgrid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--muted)}.stack td:empty{display:none}}
+
+.kpi{font:inherit;text-align:left;cursor:pointer}.kpi.on{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.mot{background:var(--navy);color:#fff;border-radius:16px;padding:16px;margin-top:14px}
+.mot-h{font-weight:800;color:var(--gold);display:flex;justify-content:space-between;gap:8px}.mot-h span{color:#AEB7CC;font-weight:500;font-size:.8rem}
+.mot p{margin:8px 0 12px;font-size:1.05rem;line-height:1.45}
+.mot-b{display:flex;gap:10px;flex-wrap:wrap}.mot-b .okbtn{font-size:1.2rem;min-width:64px}
+.teamsbtn{display:inline-flex;align-items:center;justify-content:center;background:#4B53BC;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;text-decoration:none;min-height:40px}
+.info{background:var(--oksoft);color:var(--ok);border-radius:14px;padding:12px 14px;margin-top:14px;font-weight:600}
+.wk.pz{background:repeating-linear-gradient(45deg,var(--line),var(--line) 3px,transparent 3px,transparent 6px)}
+.legend span.pzl::before{background:repeating-linear-gradient(45deg,#B8BDC4,#B8BDC4 2px,transparent 2px,transparent 4px)}
+.sigrow{display:flex;flex-wrap:wrap;gap:6px}
+.sig{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:700;font-size:.85rem}.sig small{display:block;font-weight:500;color:var(--muted)}
+.sig.cours{border-color:var(--gold);background:var(--goldsoft)}.sig.reussi{background:var(--oksoft);border-color:transparent}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.names{list-style:none;margin:0;padding:0}
+.names li{border-top:1px solid var(--line)}.names li:first-child{border-top:0}
+.names .nm{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:10px 4px;text-align:left;min-height:56px}
+.names .mini{width:38px;height:38px;flex:none}.names .pn{font-weight:800;font-size:1.05rem}
+.names .tags{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:flex-end}.names .chev{color:var(--muted);font-size:1.4rem}
+.tag{border-radius:999px;padding:3px 9px;font-size:.75rem;font-weight:700;background:var(--bg);color:var(--muted);white-space:nowrap}
+.tag.dot{background:var(--goldsoft);color:var(--golddeep)}.tag.warn{background:var(--warnsoft);color:var(--warn)}
+.chk{display:inline-flex;gap:8px;align-items:center;margin-top:10px;font-size:.88rem;color:var(--muted)}
+.back{background:none;border:0;color:var(--muted);font-weight:700;padding:16px 0 4px;min-height:44px}
+.dhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 0}.dhead h1{margin:0;font-size:1.7rem}.dhead p{margin:2px 0 0;color:var(--muted)}
+.ta{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px}
+.h3{font-size:.95rem;margin:16px 0 8px}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}.seg2 button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 12px;min-height:40px;font-weight:700;font-size:.85rem}
+.seg2 button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sigs{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:.85rem}.sigs legend{color:var(--muted);font-size:.8rem;margin-bottom:4px}
+.sigs label{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+.feed li.fmot b{color:var(--golddeep)}
+.celebrate .more{color:var(--gold);font-weight:700;min-height:0;margin:4px 0 0}
+.vid{background:#D93025;color:#fff}
+.rx summary{display:inline-block;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700;margin-top:6px;list-style:none}.rx summary::-webkit-details-marker{display:none}
+
+.stars{color:#FFD84D;font-size:.8em;letter-spacing:2px;vertical-align:middle}.stars.sm{color:var(--gold);font-size:.75rem}
+.climb li.got::before{background:var(--exp,var(--gold))}
+.panth{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pz-card{border:2px solid var(--line);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.pz-card small{color:var(--muted);font-size:.75rem}
+.dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.hero{transition:background .3s}
+.entry{max-width:460px;margin:0 auto;padding:24px 16px 30px}
+.ent-hero{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
+.ent-hero svg{width:84px;height:84px}
+.ent-brand{font-weight:800;font-size:2.1rem;letter-spacing:-.5px}.ent-brand span{color:var(--gold)}
+.ent h1{margin:0 0 4px;font-size:1.35rem}.ent label{display:block;font-weight:700;margin:12px 0 6px}
+.ent input{width:100%;border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);font-size:1.1rem;margin-bottom:14px}
+.codein{text-transform:uppercase;letter-spacing:.25em;font-family:ui-monospace,Menlo,monospace;font-weight:800;text-align:center;font-size:1.5rem!important}
+.codein::placeholder{letter-spacing:.05em;font-size:1rem;font-weight:500}
+.err{color:var(--warn);background:var(--warnsoft);border-radius:10px;padding:10px 12px;font-weight:600;margin:0 0 12px}
+.netbar{background:var(--warnsoft);color:var(--warn);padding:10px max(4vw,14px);font-weight:600;font-size:.88rem;text-align:center}
+.pvbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--gold);color:#1B2540;padding:8px max(4vw,14px);font-weight:700;font-size:.9rem}
+.pvbar button{border:0;background:#1B2540;color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;min-height:40px}
+.linkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.linkrow .code{word-break:break-all}
+.addsig{display:flex;gap:8px;margin-top:10px}.addsig select{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);min-height:40px}
+.steps-ol{padding-left:20px;margin:6px 0;line-height:1.55}.steps-ol li{margin:6px 0}
+.box .h3{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="demo" role="region" aria-label="Commandes de démonstration">
+  <b>Démonstration 1.4</b> données fictives
+  <div class="seg" role="group" aria-label="Vue"><button id="vEleve" class="on">Vue élève</button><button id="vProf">Vue prof</button></div>
+  <label id="pickWrap">Élève : <select id="pick"></select></label>
+  <button class="lnk" id="reset">Réinitialiser la démo</button>
+</div>
+<div id="app"></div>
+<script>window.MATHFAD_PROF=true;
+/* ---------- Feuilles de route ---------- */
+const COURSES={
+"MAT-3051-2":{titre:"Modélisation algébrique et graphique",annexe:true,chapitres:[
+{n:1,titre:"Inégalités et inéquations",sections:[
+ {id:"1.1",t:"L'ensemble des nombres réels",s:[["O","Lire p.4 à 5"],["E","p.6 à 8"],["P","p.9 à 11"]],v:[["Uqj9l3PmzhA","Les ensembles de nombres"]]},
+ {id:"1.2",t:"Les relations d'inégalité",s:[["O","Lire p.13 à 14"],["E","p.14 à 16"],["P","p.17 à 19"]],v:[]},
+ {id:"1.3",t:"L'ensemble-solution d'une inéquation",s:[["O","Lire p.20 à 25"],["E","p.26 à 29"],["P","p.30 à 35"]],v:[["9MtAK7Xzrls","Les intervalles"],["KLLO6dekpG4","Modes de représentation des inéquations"]]},
+ {id:"1.4",t:"Résolution d'équations et d'inéquations du 1er degré à une variable",s:[["O","Lire p.36 à 39"],["E","p.40 à 41"],["P","p.42 à 47 + p.50 à 52"]],v:[["_dD1OpeaSiE","Résoudre une équation"],["ycYfb8aHssY","Résoudre une inéquation"]]},
+ {id:"1.5",t:"Synthèse des savoirs",s:[["C","p.55 à 58 + p.59 #6, 7 (a, b, d, e) + p.62 à 65 #9 (a, b, c)"]],v:[]},
+ {id:"1.6",t:"Situations de vie",s:[["S","p.79 + p.82 à 86"]],v:[]}],fin:{devoir:1,p:"p.90 à 91"}},
+{n:2,titre:"Relations et fonctions",sections:[
+ {id:"2.1",t:"Le plan cartésien",s:[["O","Lire p.96 à 98"],["E","p.99"],["P","p.100 (a, d, g, h) + p.102 (a, c, d) + p.104"]],v:[["HOQoQI3F7kQ","Le plan cartésien"]]},
+ {id:"2.2",t:"La dépendance entre les variables",s:[["O","Lire p.106 à 108"],["E","p.108 à 113"],["P","p.115 à 117"]],v:[["rka3X4klS_8","Les variables dépendantes et indépendantes"]]},
+ {id:"2.3",t:"Les fonctions",s:[["O","Lire p.121 à 124"],["E","p.124 à 125"],["P","p.126 à 135"]],v:[["RH2sVNiuiQY","Graphique de la fonction affine"]]},
+ {id:"2.4",t:"Les caractéristiques des droites",s:[["O","Lire p.136 à 138"],["E","p.139 à 141"],["P","p.142 à 144"]],v:[["vjyhIRwu6-A","La pente d'une droite"]]},
+ {id:"2.5",t:"Le nuage de points",s:[["O","Lire p.145 à 146"],["E","p.147 à 153"],["P","p.154 à 157"]],v:[]},
+ {id:"2.6",t:"La réciproque d'une fonction",s:[["O","Lire p.160 à 161"],["E","p.162 à 167"],["P","p.169 à 172"]],v:[["AAMa9tw0cWQ","La réciproque des fonctions"]]},
+ {id:"2.7",t:"La recherche de la règle d'une fonction",s:[["O","Lire p.176 à 179"],["E","p.180 à 184"],["P","p.185 à 192 + p.193 (a, b, c, f, g)"]],v:[["kpuizMUoRFM","Équation de la fonction affine"]]},
+ {id:"2.8",t:"Les propriétés d'une fonction",s:[["O","Lire p.197 à 199 (voir la fiche Annexe)"],["E","p.200 à 202"],["P","p.203 à 207"]],v:[["Jk8Ge1-dn0Y","Les propriétés des fonctions réelles"]]},
+ {id:"2.9",t:"L'effet de la modification d'un paramètre",s:[["O","Lire p.208 à 209"],["E","p.210 à 212"],["P","p.213 à 218 + p.219 (a, d)"]],v:[]},
+ {id:"2.10",t:"Synthèse des savoirs",s:[["C","p.225 à 231 + p.233 à 246"]],v:[]},
+ {id:"2.11",t:"Situations de vie",s:[["S","p.255 + p.265 à 266"]],v:[]}],fin:{devoir:2,p:"p.270"}},
+{n:3,titre:"Systèmes d'équations",sections:[
+ {id:"3.1",t:"Résolution à l'aide d'une table de valeurs",s:[["O","Lire p.278"],["E","p.279 à 281"],["P","p.282 à 283"]],v:[]},
+ {id:"3.2",t:"Résolution graphique",s:[["O","Lire p.284 à 285"],["E","p.286 à 289"],["P","p.290 + p.291 (a, b, c, d, f, h)"]],v:[["LII4ZDOTjh8","Résoudre un système d'équations avec un graphique"]]},
+ {id:"3.3",t:"Résolution algébrique",s:[["O","Lire p.302 à 303"],["E","p.303 à 306"],["P","p.307 à 310"]],v:[["qoR5hJXZBgM","Résolution par comparaison"]]},
+ {id:"3.4",t:"Situations se traduisant par un système d'équations",s:[["O","Lire p.311"],["E","p.311 à 313"],["P","p.314 à 317"]],v:[]},
+ {id:"3.5",t:"Synthèse des savoirs",s:[["C","p.321 + p.322 (a, b, e, f) + p.325 à 327"]],v:[]},
+ {id:"3.6",t:"Situations de vie",s:[["S","p.335 à 344"]],v:[]}],fin:{p:"p.349 à 352"}}],
+ pret:"p.354 à 355 + p.357 à 365"},
+"MAT-3052-2":{titre:"Collecte de données",chapitres:[
+{n:1,titre:"Distributions statistiques à un caractère",sections:[
+ {id:"1.1",t:"Organisation et interprétation de données statistiques",s:[["O","Lire p.4 à 7 (ne pas faire l'échantillonnage par grappes)"],["E","p.8 à 9"],["P","p.11 #1 (a, b, c, d, g, h, j, k) + p.14 à 16"]],v:[["Ev8hn3EOocw","Méthodes d'échantillonnage"]]},
+ {id:"1.2",t:"Les tableaux à données condensées",s:[["O","Lire p.17 à 18"],["E","p.19 à 23"],["P","p.24 à 27"]],v:[["9UQ5SlrQhzM","Tableau de données condensées"]]},
+ {id:"1.3",t:"Les tableaux à données groupées en classes",s:[["O","Lire p.28 à 29"],["E","p.30 à 33"],["P","p.34 à 36"]],v:[["XBTC0JAKRQk","Tableau de données groupées en classes et histogramme"]]},
+ {id:"1.4",t:"Interprétation et construction d'un histogramme",s:[["O","Lire p.38"],["E","p.39 à 41"],["P","p.42 à 45"]],v:[]},
+ {id:"1.5",t:"Le mode d'une distribution",s:[["O","Lire p.47 à 48"],["E","p.49 à 51"],["P","p.52 à 55"]],v:[["Xye5rfB4TAI","Le mode d'une distribution"]]},
+ {id:"1.6",t:"La médiane d'une distribution",s:[["O","Lire p.56 à 59"],["E","p.60 à 64"],["P","p.65 à 67"]],v:[["NkBeZ7L6Nfk","La médiane (écoute les 8 premières minutes)"]]},
+ {id:"1.7",t:"La moyenne d'une distribution",s:[["O","Lire p.68 à 72"],["E","p.73 à 76"],["P","p.77 à 79"]],v:[["AMWxciWuh-Y","La moyenne"]]},
+ {id:"1.8",t:"Le choix d'une mesure de tendance centrale",s:[["O","Lire p.81"],["E","p.82 à 85"],["P","p.86 à 90 (erreur en d : médiane = 45)"]],v:[]},
+ {id:"1.9",t:"Les quartiles d'une distribution",s:[["O","Lire p.91 à 92"],["E","p.93 à 94"],["P","p.95 à 96"]],v:[["EiyfTKIqBEI","Le diagramme de quartiles"]]},
+ {id:"1.10",t:"Interprétation et représentation d'un diagramme de quartiles",s:[["O","Lire p.97 à 99"],["E","p.100 à 103"],["P","p.104 à 108"]],v:[["HTlDlLa2dwk","Interprétation d'un diagramme de quartiles"]]},
+ {id:"1.11",t:"Synthèse des savoirs",s:[["C","p.115 à 130"]],v:[]},
+ {id:"1.12",t:"Situations de vie",s:[["S","p.142 à 160"]],v:[]}],fin:{devoir:1,p:"p.164 à 169"}},
+{n:2,titre:"Probabilités",sections:[
+ {id:"2.1",t:"Variable aléatoire",s:[["O","Lire p.174"],["E","p.175"],["P","p.176 à 178"]],v:[["bELfonPPXoE","Variable aléatoire discrète et continue"]]},
+ {id:"2.2",t:"Représentation d'événements",s:[["O","Lire p.180 à 182"],["E","p.183 à 187"],["P","p.188 à 193"]],v:[["sRtNHYTwkLw","Représentations de l'univers des possibles"]]},
+ {id:"2.3",t:"Le dénombrement",s:[["O","Lire p.194 à 196"],["E","p.197 à 199"],["P","p.200 à 203"]],v:[["JHfR_Sg_Dh0","Dénombrement (ne tiens pas compte des formules et du factoriel)"]]},
+ {id:"2.4",t:"Expériences aléatoires simples",s:[["O","Lire p.205 à 206"],["E","p.209 à 211"],["P","p.212 à 214"]],v:[["XhNCjW1ThkI","Introduction aux probabilités"]]},
+ {id:"2.5",t:"Expériences aléatoires composées",s:[["O","Lire p.215 à 217"],["E","p.218 à 221"],["P","p.222 #6 (sauf f) + p.225 #7 (sauf b, c, f)"]],v:[["oc52gP2m2UU","Diagramme en arbre"]]},
+ {id:"2.6",t:"Probabilité géométrique",s:[["O","Lire p.232 à 235 (ne pas lire le point 4)"],["E","p.237 à 240"],["P","p.242 à 245"]],v:[["2UNzWvt4BNM","Probabilités géométriques (écoute les 6 premières minutes)"]]},
+ {id:"2.7",t:"Synthèse des savoirs",s:[["C","p.250 à 261"]],v:[]},
+ {id:"2.8",t:"Situations de vie",s:[["S","p.268 à 271 + p.274 + p.277 à 280"]],v:[]}],fin:{p:"p.284 à 287 + p.289"}}],
+ pret:"p.291 #1 (sauf d) + p.292 à 311 + p.316 à 325"},
+"MAT-3053-2":{titre:"Représentation géométrique",chapitres:[
+{n:1,titre:"Expressions numériques et algébriques",sections:[
+ {id:"1.1",t:"Addition et soustraction d'expressions algébriques",s:[["O","Lire p.4 à 6"],["E","p.7"],["P","p.9 à 12"]],v:[["L3wj4kVYgzM","Addition et soustraction d'expressions algébriques (partie 1)"],["b29QNHI6sg0","Addition et soustraction d'expressions algébriques (partie 2)"]]},
+ {id:"1.2",t:"Multiplication d'expressions algébriques",s:[["O","Lire p.13 à 15"],["E","p.16 à 18"],["P","p.8 + p.19 à 25"]],v:[["EIlnJNzzoK0","Loi des exposants"],["fXZ2XktfJjw","Multiplication d'expressions algébriques"],["CmwP-FLi3bU","Multiplication d'expressions algébriques (suite)"]]},
+ {id:"1.3",t:"Division d'expressions algébriques par un monôme",s:[["O","Lire p.26 à 27"],["E","p.28 à 30"],["P","p.31 à 35"]],v:[["GU-IEWy6FXk","Lois et propriétés des exposants"],["H1Y3SDxnf6w","Division d'expressions algébriques"]]},
+ {id:"1.4",t:"La mise en évidence",s:[["O","Lire p.36"],["E","p.37"],["P","p.38 à 40"]],v:[["u_vlYmdh2tc","Mise en évidence simple"]]},
+ {id:"1.5",t:"Notation scientifique",s:[["O","Lire p.41 à 42"],["E","p.43 à 44"],["P","p.45"]],v:[["FpZ9B6ZFb_U","Notation scientifique"]]},
+ {id:"1.6",t:"Opérations sur les nombres en notation scientifique",s:[["O","Lire p.46 à 47"],["E","p.47 à 48"],["P","p.49 à 53"]],v:[["gG09ozx4-8U","Addition avec notation scientifique"],["c5r19d6-PSk","Soustraction avec notation scientifique"],["WvwJIQxNZpg","Multiplication avec notation scientifique"],["cI3yByBwgSk","Division avec notation scientifique"]]},
+ {id:"1.7",t:"Nombres rationnels et irrationnels",s:[["O","Lire p.54 à 56"],["E","p.57 à 58"],["P","p.59 à 62"]],v:[["lVwgwqERbjw","Exposants fractionnaires (écoute jusqu'à 16:30)"],["iwtVOiSJ2Hs","Addition et soustraction de radicaux (écoute les 2 premières minutes)"]]},
+ {id:"1.8",t:"Synthèse des savoirs",s:[["C","p.66 à 78 + p.80 à 82"]],v:[]},
+ {id:"1.9",t:"Situations de vie",s:[["S","p.89 à 90 + p.96"]],v:[]}],fin:{devoir:1,p:"p.99 à 103"}},
+{n:2,titre:"Solides",sections:[
+ {id:"2.1",t:"Description d'un solide",s:[["O","Lire p.106 à 107"],["E","p.108 à 109"],["P","p.110 à 111"]],v:[["JZukTDBD1c8","Caractéristiques des solides"]]},
+ {id:"2.2",t:"Développement d'un solide",s:[["O","Lire p.113 à 115"],["E","p.116 à 118"],["P","p.119 à 121"]],v:[["YybfWuhqpr4","Développement des solides"]]},
+ {id:"2.3",t:"Projections orthogonales",s:[["O","Lire p.122 à 123"],["E","p.124 à 127"],["P","p.128 à 129"]],v:[["IonRf9Mp5f8","Les différentes vues orthogonales d'un objet"]]},
+ {id:"2.4",t:"Projections parallèles",s:[["O","Lire p.130 à 131 (ne pas faire la perspective axonométrique)"],["E","p.132 à 134"],["P","p.137 à 139 (sauf #7 b, f)"]],v:[["96kJWTMHcG4","Les projections (écoute jusqu'à 8:15)"]]},
+ {id:"2.5",t:"Projections centrales",s:[["O","Lire p.141 à 142"],["E","p.143 à 147"],["P","p.148 à 152"]],v:[["PkNTgOP5ZoY","Perspective à 2 points de fuite"]]},
+ {id:"2.6",t:"Conversions entre diverses unités de mesure",s:[["O","Lire p.156 à 158"],["E","p.159 à 160"],["P","p.161 à 163"]],v:[["lOmbKXEa91Y","Conversion d'unités de mesure"],["-BP2O-GhVBg","Conversion d'unités de mesure de surface"],["H_JapY3I8Js","Conversion d'unités de mesure de volume"],["pqQ7e-7yMtA","Conversion des unités dans le système métrique et impérial"]]},
+ {id:"2.7",t:"Relation de Pythagore",s:[["O","Lire p.164 à 165"],["E","p.166 à 167"],["P","p.168 à 171"]],v:[["i8qgu6yjPJk","Relation de Pythagore"]]},
+ {id:"2.8",t:"Recherche de mesures dans le plan",s:[["O","Lire p.173 à 174"],["E","p.175 à 177"],["P","p.178 à 180 (sauf f)"]],v:[["0V8D6SmjU80","Figures semblables et rapport de similitude"],["Aq-GANfK7Ho","Mesures manquantes dans des figures semblables"]]},
+ {id:"2.9",t:"Recherche de mesures liées à l'aire",s:[["O","Lire p.181 à 182"],["E","p.183 à 186"],["P","p.187 à 190 (sauf #16 e)"]],v:[["BcPPtE53Uag","Les rapports de similitude"]]},
+ {id:"2.10",t:"Recherche de mesures liées au volume",s:[["O","Lire p.192 à 194"],["E","p.195 à 197"],["P","p.198 à 201 (sauf #17 a)"]],v:[]},
+ {id:"2.11",t:"Synthèse des savoirs",s:[["C","p.208 à 213 + p.214 (sauf #7 c) + p.215 à 219 (sauf #13 c) + p.220 à 222 (sauf #15 d) + p.223 à 224"]],v:[]},
+ {id:"2.12",t:"Situations de vie",s:[["S","p.229 à 232 + p.237 à 243 + p.248"]],v:[]}],fin:{p:"p.251 à 257 + p.259"}}],
+ pret:"p.260 à 278 + p.280 à 283 + p.286 à 288"},
+"MAT-4151-1":{titre:"Modélisation algébrique et graphique en contexte général 1",chapitres:[
+{n:1,titre:"Systèmes d'équations du 1er degré à deux inconnues",sections:[
+ {id:"1.1",t:"Équation d'une droite",s:[["O", "Lire p.4 à 7"], ["E", "p.7 à 9"], ["P", "p.10 (a, c, d, e, f, g) + p.11 à 12"]],v:[["kpuizMUoRFM", "Fonction affine"]]},
+ {id:"1.2",t:"Position relative de deux droites",s:[["O", "Lire p.13 à 17"], ["E", "p.18 à 23"], ["P", "p.24 à 27 + p.28 (b, c) + p.30 à 31"]],v:[["LEP35tOSgU0", "Position relative de deux droites"]]},
+ {id:"1.3",t:"Résolution d'un système d'équations (1er degré) à deux variables à l'aide d'une table de valeurs",s:[["O", "Lire p.34 à 36"], ["E", "p.36 à 38"], ["P", "p.39 à 41 (a)"]],v:[]},
+ {id:"1.4",t:"Résolution graphique d'un système d'équations (1er degré) à deux variables",s:[["O", "Lire p.42"], ["E", "p.43 à 47"], ["P", "p.48 + p.49 à 52 (sauf b et h) + p.53"]],v:[["UtgFB7n2qbE", "Résolution graphique d'un système d'équations"]]},
+ {id:"1.5",t:"Résolution d'un système d'équations (1er degré) à deux variables par comparaison",s:[["O", "Lire p.55 à 57"], ["E", "p.58 à 60"], ["P", "p.61 (a, b, d, e, f, g) + p.63 (b)"]],v:[["qoR5hJXZBgM", "Résolution par comparaison"]]},
+ {id:"1.6",t:"Résolution d'un système d'équations (1er degré) à deux variables par substitution",s:[["O", "Lire p.64 à 66"], ["E", "p.67 à 69"], ["P", "p.70 (a, b, c, e, f) + p.72 (a)"]],v:[["JTycME-UTS4", "Résolution par substitution"]]},
+ {id:"1.7",t:"Résolution d'un système d'équations (1er degré) à deux variables par élimination (réduction)",s:[["O", "Lire p.73 à 76"], ["E", "p.77 à 80"], ["P", "p.81 (a, b, c, e, f, h) + p.83 (a)"]],v:[["AS3fphcKdlo", "Résolution par élimination"]]},
+ {id:"1.8",t:"Résolution d'une situation à l'aide d'un système de deux équations à deux variables",s:[["O", "Lire p.84 à 85"], ["E", "p.86 à 94"], ["P", "p.95 (a, c, d, e, i, j, l, n, o)"]],v:[]},
+ {id:"1.9",t:"Synthèse des savoirs",s:[["C", "p.104 (a, c, d, f, h) + p.105 (a, c, d, e) + p.106 à 107#4 +p.108 #5 (b, c) + p.109 (a, b) + p.110 (a, d) + p.111 (a, d) + p.112 à 113 (sauf c)"]],v:[]},
+ {id:"1.10",t:"Situations de vie",s:[["S", "p.119 à 121 + p.124"]],v:[]}
+],fin:{devoir:1,p:"p.129 à 131 + p.133 à 135 (sauf #8)"}},
+{n:2,titre:"Relation, fonction et réciproque",sections:[
+ {id:"2.1",t:"Les fonctions représentées graphiquement par une droite",s:[["O", "Lire p.138 à 142 #4 (ne pas faire la réciproque)"], ["E", "p.145 à 146 (exemple 1)"], ["P", "p.154"]],v:[["kpuizMUoRFM", "Fonction affine"]]},
+ {id:"2.2",t:"La fonction polynomiale du second degré",s:[["O", "Lire p.157 à 161"], ["E", "p.162 à 167"], ["P", "p.168 à 180"]],v:[["JUbEWNu1BPU", "Fonction quadratique centrée à l'origine"]]},
+ {id:"2.3",t:"La fonction exponentielle",s:[["O", "Lire p.183 à 192"], ["E", "p.193 à 198"], ["P", "p.199 à 212"]],v:[["d2FPj3-XGUg", "La fonction exponentielle"]]},
+ {id:"2.4",t:"La fonction en escalier",s:[["O", "Lire p.215 à 220"], ["E", "p.221 à 224"], ["P", "p.225 à 232"]],v:[["Kq92e2PH_o8", "Fonction en escalier"]]},
+ {id:"2.5",t:"Fonction périodique",s:[["O", "Lire p.233 à 237"], ["E", "p.238 à 241"], ["P", "p.242 à 247"]],v:[["iEsrLUWVl-8", "Fonctions périodiques"]]},
+ {id:"2.6",t:"La fonction définie par parties",s:[["O", "Lire p.248 à 250"], ["E", "p.251 à 255"], ["P", "p.256 à 261"]],v:[["t9vKkIv99Mg", "Fonctions par parties"]]},
+ {id:"2.7",t:"Synthèse des savoirs",s:[["C", "p.265 + p.267 à 272"]],v:[]},
+ {id:"2.8",t:"Situations de vie",s:[["S", "p.279 à 280 + p.282 à 285"]],v:[]}
+],fin:{devoir:2,p:"p.289 à 296"}}
+],
+ pret:"p.298 à 301 (sauf #5b) + p.302 à 303 (sauf #9b) + p.305 à 314 + p.321 + p.327 à 329"},
+"MAT-4152-1":{titre:"Collecte de données en contexte général",chapitres:[
+{n:1,titre:"Distributions statistiques à un caractère",sections:[
+ {id:"1.1",t:"Diagramme à tige et à feuilles",s:[["O", "Lire p.4 à 8"], ["E", "p.9 à 12"], ["P", "p.13 à 14 + p.15 (sauf d et f)"]],v:[["Z0SGUsBaeug", "Mode, médiane, moyenne"], ["ykEU9AQkCBA", "Diagramme à tige et à feuilles"]]},
+ {id:"1.2",t:"Mesures de position et dispersion",s:[["O", "Lire p.23 à 25"], ["E", "p.26 à 29"], ["P", "p.30 à 33 + p.34 (sauf j et k)"]],v:[["SBRJk3f1Axk", "Le rang centile"]]},
+ {id:"1.3",t:"L'écart moyen",s:[["O", "Lire p.41 à 44"], ["E", "p.45 à 47"], ["P", "p.48 à 53 + p.56 à 57"]],v:[["xtX6GFnN8V8", "Écart moyen"]]},
+ {id:"1.4",t:"Synthèse des savoirs",s:[["C", "p.60 à 67"]],v:[]},
+ {id:"1.5",t:"Situations de vie",s:[["S", "p.72 à 74 + p.76"]],v:[]}
+],fin:{devoir:1,p:"p.80 à 84"}},
+{n:2,titre:"Distributions statistiques à deux caractères",sections:[
+ {id:"2.1",t:"Construction et interprétation de tableaux de distributions à deux caractères",s:[["O", "Lire p.88 à 91"], ["E", "p.92 à 94"], ["P", "p.97 + p.101"]],v:[["xPSmKzI2vxQ", "Tableau double entrée"]]},
+ {id:"2.2",t:"Représentation graphique à l'aide de un nuage de points",s:[["O", "Lire p.105 à 108"], ["E", "p.108 à 110"], ["P", "p.111 à 113 + p.114 (sauf c et g)"]],v:[["KBG4Vf0q6KE", "Nuage de points"]]},
+ {id:"2.3",t:"Approximation et interprétation du coefficient de corrélation",s:[["O", "Lire p.122 à 126 (ne pas faire la méthode de l'ellipse)"], ["E", "p.128 à 130"], ["P", "p.135 à 137"]],v:[["jUosQXQiEc0", "Coefficient de corrélation Méthode du rectangle"], ["5LgzK4CkAZY", "Coefficient de corrélation et droite de régression avec calculatrice Sharp"]]},
+ {id:"2.4",t:"Représentation de la droite de régression à l'aide d'un graphique",s:[["O", "Lire p.150 à 155"], ["E", "p.156 à 159"], ["P", "p.160 à 161 + p.162 (sauf b)"]],v:[["U7fXawsLgHk", "Droite de régression"]]},
+ {id:"2.5",t:"Interpolation ou extrapolation à l'aide de la droite de régression",s:[["O", "Lire p.168 à 171"], ["E", "p.172 à 176"], ["P", "p.177 à 182"]],v:[["KoN1nSyzUNI", "Interpolation et extrapolation"]]},
+ {id:"2.6",t:"Représentation de la droite de régression à l'aide de la méthode de la droite médiane-médiane",s:[["O", "Lire p.183 à 185 (facultatif)"], ["E", "p.186 à 189 (facultatif)"], ["P", "p.190 à 193 (facultatif)"]],v:[["qiDBQUTH_zI", "Méthode de la droite médiane-médiane"]]},
+ {id:"2.7",t:"Représentation de la droite de régression à l'aide de la méthode de Mayer",s:[["O", "Lire p.194 à 196 (facultatif)"], ["E", "p.197 à 200 (facultatif)"], ["P", "p.201 à 206 (facultatif)"]],v:[["seHhfYwUuY4", "Méthode de Mayer"]]},
+ {id:"2.8",t:"Synthèse des savoirs",s:[["C", "p.213 à 219"]],v:[]},
+ {id:"2.9",t:"Situations de vie",s:[["S", "p.232 à 238"]],v:[]}
+],fin:{p:"p.240 à 247"}}
+],
+ pret:"p.248 à 250 + p.253 #9 + p.254 + p.257 à 260 + p.269 à 270 + p.274"},
+"MAT-4153-2":{titre:"Représentation géométrique en contexte général 1",chapitres:[
+{n:1,titre:"Relations trigonométriques dans le triangle",sections:[
+ {id:"1.1",t:"Éléments du triangle",s:[["O", "Lire p.4"], ["E", "p.5 à 6"], ["P", "p.7"]],v:[]},
+ {id:"1.2",t:"Triangle rectangle",s:[["O", "Lire p.8 à 9"], ["E", "p.10 à 13"], ["P", "p.14 à p.16"]],v:[["i8qgu6yjPJk", "Théorème de Pythagore"]]},
+ {id:"1.3",t:"Rapports trigonométriques dans le triangle rectangle",s:[["O", "Lire p.18 à 19"], ["E", "p.20 à 21"], ["P", "p.22 à 23"]],v:[["zPvzJsVFDgk", "Rapports trigonométriques"]]},
+ {id:"1.4",t:"Recherche de la mesure d'un côté d'un triangle rectangle à l'aide des rapports trigonométriques",s:[["O", "Lire p.24 à 26"], ["E", "p.27 à 29"], ["P", "p.30 à 34"]],v:[]},
+ {id:"1.5",t:"Calcul de la mesure d'un angle d'un triangle rectangle à l'aide des rapports trigonométriques",s:[["O", "Lire p.36 à 37"], ["E", "p.38 à 40"], ["P", "p.41 à 44"]],v:[]},
+ {id:"1.6",t:"Loi des sinus",s:[["O", "p.46 à 47"], ["E", "p.48 à 49"], ["P", "p.50 à 53"]],v:[["lr8RdAN9DZg", "Loi des sinus"]]},
+ {id:"1.7",t:"Loi des cosinus (facultatif)",s:[["O", "Lire p.54 (facultatif)"], ["P", "p.55 (facultatif)"]],v:[["y8w7k0kdalI", "Loi des cosinus"]]},
+ {id:"1.8",t:"Aire d'un triangle",s:[["O", "Lire p.57"], ["E", "p.58 à 59"], ["P", "p.60 à 61"]],v:[["31_I5xCimfQ", "Formule de Héron"]]},
+ {id:"1.9",t:"Synthèse des savoirs",s:[["C", "p.63 à 73"]],v:[]},
+ {id:"1.10",t:"Situations de vie",s:[["S", "p.82 à 85 + p.87 + p.91 à 97"]],v:[]}
+],fin:{devoir:1,p:"p.102 à 106 + p.109"}},
+{n:2,titre:"Triangles isométriques et triangles semblables",sections:[
+ {id:"2.1",t:"Divers types d'angles",s:[["O", "Lire p.112 à 114"], ["E", "p.115 à 116"], ["P", "p.117 à 118"]],v:[["4ftS5LUeYKE", "Les types d'angles"]]},
+ {id:"2.2",t:"Triangles isométriques",s:[["O", "Lire p.119 à 120"], ["E", "p.121 à 124"], ["P", "p.125 à 128"]],v:[["RkJYXl1GBmU", "Cas de congruence des triangles"]]},
+ {id:"2.3",t:"Triangles semblables",s:[["O", "Lire p.129 à 131"], ["E", "p.132 à 134"], ["P", "p.135 à 140"]],v:[["sYSB40shm4o", "Cas de similitude des triangles (partie 1)"], ["cCo5QB021Pk", "Cas de similitude des triangles (partie 2)"]]},
+ {id:"2.4",t:"Relations métriques dans le triangle rectangle",s:[["O", "Lire p.141 à 143"], ["E", "p.144 à 146"], ["P", "p.147 à 150"]],v:[["fWusiobey74", "Relations métriques dans les triangles rectangles"]]},
+ {id:"2.5",t:"Synthèse des savoirs",s:[["C", "p.155 à 159"]],v:[]},
+ {id:"2.6",t:"Situations de vie",s:[["S", "p.164 à 168 + p.171 à 178"]],v:[]}
+],fin:{devoir:2,p:"p.180 à 183"}},
+{n:3,titre:"Géométrie analytique",sections:[
+ {id:"3.1",t:"Pente d'une droite dans le plan cartésien",s:[["O", "Lire p.192 à 193"], ["E", "p.194 à 196"], ["P", "p.197 à 200"]],v:[["bMkDwGajuao", "Pentes de droites parallèles et perpendiculaires (écoute jusqu'à 16:30)"], ["vjyhIRwu6-A", "Pente d'une droite"]]},
+ {id:"3.2",t:"Distance entre deux points du plan cartésien",s:[["O", "Lire p.201"], ["E", "p.202 à 203"], ["P", "p.204 à 208"]],v:[["hOWTWkuk-m0", "Distance entre deux points"]]},
+ {id:"3.3",t:"Point de partage",s:[["O", "Lire p.210 à 212"], ["E", "p.213 à 215"], ["P", "p.216 à 220"]],v:[["2w2k8AR8_qk", "Point de partage d'un segment"]]},
+ {id:"3.4",t:"Synthèse des savoirs",s:[["C", "p.224 à 230"]],v:[]},
+ {id:"3.5",t:"Situations de vie",s:[["S", "p.236 à 239"]],v:[]}
+],fin:{p:"p.245 à 252"}}
+],
+ pret:"p.253 à 259 + p.264 à 266 + p.270 à 273 + p.276"},
+"MAT-4271-2":{titre:"Modélisation algébrique et graphique en contexte fondamental 1",chapitres:[
+{n:1,titre:"Expressions numériques et algébriques",sections:[
+ {id:"1.1",t:"Équations et inéquations du 1er degré à une variable",s:[["O", "Lire p.4 à 6"], ["E", "p.7 à 8"], ["P", "p.9 + p.11"]],v:[["ycYfb8aHssY", "Résoudre une inéquation du 1er degré"]]},
+ {id:"1.2",t:"Multiplication d'expressions algébriques",s:[["O", "Lire p.12 à 13"], ["E", "p.14"], ["P", "p.15 + p.16 (sauf b)"]],v:[["1b8X-MGR3FM", "Multiplication de polynômes"]]},
+ {id:"1.3",t:"Division d'un polynôme par un binôme",s:[["O", "Lire p.17 à 18 Pour révision"], ["E", "p.19 à 21"], ["P", "p.22 (sauf e, g, j) + p.24 (sauf b)"]],v:[["H1Y3SDxnf6w", "Division d'expressions algébriques"], ["ccMprCzVjao", "Division d'un polynôme par un binôme"], ["IVIvs6Zg4q4", "Division d'un polynôme par un binôme (avec reste)"]]},
+ {id:"1.4",t:"La mise en évidence simple",s:[["O", "Lire p.25"], ["E", "p.26 à 27"], ["P", "p.28"]],v:[["YwOSkYwQcUo", "Mise en évidence simple"]]},
+ {id:"1.5",t:"La mise en évidence double",s:[["O", "Lire p.29"], ["E", "p.30 à 32"], ["P", "p.33"]],v:[["B78NkIsOGpU", "Mise en évidence double"]]},
+ {id:"1.6",t:"Le trinôme carré parfait",s:[["O", "Lire p.34"], ["E", "p.35 à 36"], ["P", "p.37 + p.38"]],v:[["BiVx3zr6a1Y", "Factorisation du trinôme carré parfait"]]},
+ {id:"1.7",t:"La différence de deux carrés",s:[["O", "Lire p.39"], ["E", "p.40"], ["P", "p.41 + p.42"]],v:[["u08wYLPpKbk", "Différence de 2 carrés"]]},
+ {id:"1.8",t:"Décomposition d'un trinôme",s:[["O", "Lire p.43 à 44"], ["E", "p.44 à 45"], ["P", "p.46 (sauf x)"]],v:[["rYBdy7ig_E0", "Factorisation d'un trinôme"]]},
+ {id:"1.9",t:"Complétion de carré",s:[["O", "Lire p.49"], ["E", "p.50 à 51"], ["P", "p.52 à 54"]],v:[["jaDTgIXB7zc", "Complétion de carré"]]},
+ {id:"1.10",t:"Factorisation de trinômes à l'aide des racines",s:[["O", "Lire p.55 à 57"], ["E", "p.58 à 60"], ["P", "p.61 à 62"]],v:[["eKrZK1Iisc8", "Factoriser un trinôme en utilisant les racines"]]},
+ {id:"1.11",t:"Résolution d'équations et d'inéquations du second degré à une variable",s:[["O", "Lire p.65 à 68"], ["E", "p.68 à 69"], ["P", "p.70 à 73"]],v:[["AEL4qKKNvp8", "Résolution d'une inéquation du second degré"]]},
+ {id:"1.12",t:"Simplification d'expressions rationnelles",s:[["O", "Lire p.74 à 75"], ["E", "p.75 à 77"], ["P", "p.78 à 81"]],v:[["vaNHtnRV8MQ", "Réduction d'expressions rationnelles"]]},
+ {id:"1.13",t:"Synthèse des savoirs",s:[["C", "p.85 à 86 + p.87 (sauf g et h) + p.88 (sauf b) +p.89 + p.91 + p.93 à 97"]],v:[]},
+ {id:"1.14",t:"Situations de vie",s:[["S", "p.102 (facultatif)"]],v:[]}
+],fin:{devoir:1,p:"p.105 #2 + p.106 à 109"}},
+{n:2,titre:"Les fonctions",sections:[
+ {id:"2.1",t:"Les fonctions représentées graphiquement par une droite",s:[["O", "Lire p.114 à 118 #4 (ne pas faire la réciproque)"], ["E", "p.121 à 122 (exemple 1)"], ["P", "p.130"]],v:[["kpuizMUoRFM", "Fonction affine"]]},
+ {id:"2.2",t:"La fonction polynomiale du second degré de la forme f(x) = ax2",s:[["O", "Lire p.133 à 137"], ["E", "p.138 à 143"], ["P", "p.144 à 156"]],v:[["JUbEWNu1BPU", "Fonction quadratique centrée à l'origine"]]},
+ {id:"2.3",t:"La fonction polynomiale du second degré dont la règle se ramène à f(x) = ax2 + bx + c",s:[["O", "Lire p.158 à 166"], ["E", "p.166 à 172"], ["P", "p.173 à 176"]],v:[["DxTUrLAzMDc", "Zéros de la fonction polynomiale du second degré"], ["MZNgiuwOQco", "Propriétés de la fonction quadratique (forme canonique)"], ["vc5WqfjdPXE", "Propriétés de la fonction quadratique (forme factorisée)"]]},
+ {id:"2.4",t:"Recherche de la règle d'une fonction polynomiale du second degré",s:[["O", "Lire p.177 à 178"], ["E", "p.179 à 181"], ["P", "p.182 à 184"]],v:[["8jLE4tcxG-k", "Fonction polynomiale du second degré (sommet)"]]},
+ {id:"2.5",t:"La fonction en escalier",s:[["O", "Lire p.185 à 192"], ["E", "p.193 à 196"], ["P", "p.197 à 202 + p.204"]],v:[["Kq92e2PH_o8", "Fonction en escalier"], ["BvV2FBX-fL4", "Fonction partie entière de base et transformée"], ["i8L8hlP9KtE", "Trouver l'équation de la fonction partie entière à partir du graphique"], ["9vvA8aMpZzQ", "Graphique de la fonction partie entière"]]},
+ {id:"2.6",t:"La fonction définie par parties",s:[["O", "Lire p.206 à 208"], ["E", "p.209 à 213"], ["P", "p.214 à 215"]],v:[["t9vKkIv99Mg", "Fonctions par parties"]]},
+ {id:"2.7",t:"Synthèse des savoirs",s:[["C", "p.220 à 226"]],v:[]},
+ {id:"2.8",t:"Situations de vie",s:[["S", "p.231 à 235 + p.237 à 238"]],v:[]}
+],fin:{devoir:2,p:"p.240 à 241 + p.243 à 244"}},
+{n:3,titre:"Systèmes d'équations et d'inéquations",sections:[
+ {id:"3.1",t:"Équation d'une droite",s:[["O", "Lire p.248 #1 + p.250 #4 à 6 (ne pas faire la forme générale et symétrique)"], ["E", "p.253 à 256"], ["P", "p.258 (a, d, i, k) + p.260 (sauf f)"]],v:[["lr0QBpF0rNw", "Équation d'une droite"]]},
+ {id:"3.2",t:"Position relative de deux droites",s:[["O", "Lire p.262 à 266"], ["E", "p.267 à 272"], ["P", "p.273 à 276 + p.277 (b, c) + p.279 à 280"]],v:[["LEP35tOSgU0", "Position relative de deux droites"]]},
+ {id:"3.3",t:"Résolution d'un système d'équations (1er degré) à deux variables à l'aide d'une table de valeurs",s:[["O", "Lire p.283 à 285"], ["E", "p.285 à 287"], ["P", "p.288 à 290 (a)"]],v:[]},
+ {id:"3.4",t:"Résolution graphique d'un système d'équations (1er degré) à deux variables",s:[["O", "Lire p.291"], ["E", "p.292 à 296"], ["P", "p.297 + p.298 à 301 (sauf #14b et h) + p.302"]],v:[["UtgFB7n2qbE", "Résolution graphique d'un système d'équations"], ["XQv32kjSGFo", "Nombre de solutions d'un système d'équations"]]},
+ {id:"3.5",t:"Résolution d'un système d'équations (1er degré) à deux variables par comparaison",s:[["O", "Lire p.304 à 306"], ["E", "p.307 à 309"], ["P", "p.310 (a, b, d, e, f, g) + p.312 (b)"]],v:[["qoR5hJXZBgM", "Résolution par comparaison"]]},
+ {id:"3.6",t:"Résolution d'un système d'équations (1er degré) à deux variables par substitution",s:[["O", "Lire p.313 à 315"], ["E", "p.316 à 318"], ["P", "p.319 (a, b, c, e, f)+ p.321 (a)"]],v:[["JTycME-UTS4", "Résolution par substitution"]]},
+ {id:"3.7",t:"Résolution d'un système d'équations (1er degré) à deux variables par élimination (réduction)",s:[["O", "Lire p.322 à 325"], ["E", "p.326 à 329"], ["P", "p.330 (a, b, c, e, f, h) + p.332 (a)"]],v:[["AS3fphcKdlo", "Résolution par élimination"]]},
+ {id:"3.8",t:"Résolution d'une situation à l'aide d'un système de deux équations à deux variables",s:[["O", "Lire p.333 à 334"], ["E", "p.335 à 343"], ["P", "p.344 (a, c, d, e, i, j, l, n, o)"]],v:[]},
+ {id:"3.9",t:"Résolution de systèmes composés d'une équation du 1er degré et 2e degré à deux variables",s:[["O", "Lire p.350"], ["E", "p.351 à 353"], ["P", "p.354 à 358"]],v:[["aoKa-g3_Vdc", "Système d'équations composé d'une équation du 1er et du 2e degré"]]},
+ {id:"3.10",t:"Résolution et représentation graphique d'inéquations du 1er degré à deux variables",s:[["O", "Lire p.359 à 361"], ["E", "p.362 à 363"], ["P", "p.364 + p.365 (b, c) + p.367"]],v:[["iFrp-EYBY6Q", "Tracer des inéquations dans le plan"]]},
+ {id:"3.11",t:"Résolution et représentation graphique d'inéquations du 2e degré à deux variables",s:[["O", "Lire p.368 à 370"], ["E", "p.371 à 374"], ["P", "p.375 à 376"]],v:[["AEL4qKKNvp8", "Résolution d'une inéquation du second degré"]]},
+ {id:"3.12",t:"Synthèse des savoirs",s:[["C", "p.381 (a, d, g, h) + p.382 à 390 (sauf #9c) + p.391(a, c, d) + p.393 + p.395 à 398"]],v:[]},
+ {id:"3.13",t:"Situations de vie",s:[["S", "p.403 à 405 + p.408 + p.412 à 414"]],v:[]}
+],fin:{p:"p.416 à 422"}}
+],
+ pret:"p.424 à 426 + p.427 (sauf #10) + p.428 à 429 (sauf #15) + p.430 à 437 + p.438 (a) + p.439 à 441 (sauf 29b) + p.442 à 443 (sauf 33b) + p.444 à 448 + p.452 + p.459 à 464"},
+"MAT-4272-2":{titre:"Collecte de données en contexte fondamental",chapitres:[
+{n:1,titre:"Distributions statistiques à deux caractères",sections:[
+ {id:"1.1",t:"Construction et interprétation de tableaux de distributions à deux caractères",s:[["O", "Lire p.4 à 7"], ["E", "p.8 à 10"], ["P", "p.13 + p.17"]],v:[["xPSmKzI2vxQ", "Tableau double entrée"]]},
+ {id:"1.2",t:"Représentation graphique à l'aide de un nuage de points",s:[["O", "Lire p.21 à 24"], ["E", "p.24 à 26"], ["P", "p.27 à 29 + p.30 (sauf c et g)"]],v:[["KBG4Vf0q6KE", "Nuage de points"]]},
+ {id:"1.3",t:"Approximation et interprétation du coefficient de corrélation",s:[["O", "Lire p.37 à 41 (ne pas faire la méthode de l'ellipse)"], ["E", "p.43 à 45"], ["P", "p.50 à 52"]],v:[["jUosQXQiEc0", "Coefficient de corrélation Méthode du rectangle"], ["5LgzK4CkAZY", "Coefficient de corrélation et droite de régression avec calculatrice Sharp"]]},
+ {id:"1.4",t:"Représentation de la droite de régression à l'aide d'un graphique",s:[["O", "Lire p.65 à 70"], ["E", "p.71 à 74"], ["P", "p.75 à 76 + p.77 (sauf b)"]],v:[["U7fXawsLgHk", "Droite de régression"]]},
+ {id:"1.5",t:"Interpolation ou extrapolation à l'aide de la droite de régression",s:[["O", "Lire p.82 à 85"], ["E", "p.86 à 90"], ["P", "p.91 à 96"]],v:[["KoN1nSyzUNI", "Interpolation et extrapolation"]]},
+ {id:"1.6",t:"Représentation de la droite de régression à l'aide de la méthode de la droite médiane-médiane",s:[["O", "Lire p.97 à 99"], ["E", "p.100 à 103"], ["P", "p.104 à 107"]],v:[["qiDBQUTH_zI", "Méthode de la droite médiane-médiane"]]},
+ {id:"1.7",t:"Représentation de la droite de régression à l'aide de la méthode de Mayer",s:[["O", "Lire p.108 à 110 (facultatif)"], ["E", "p.111 à 114 (facultatif)"], ["P", "p.115 à 120 (facultatif)"]],v:[["seHhfYwUuY4", "Méthode de Mayer"]]},
+ {id:"1.8",t:"Interpolation ou extrapolation à l'aide du modèle fonctionnel le mieux ajusté à la situation",s:[["O", "Lire p.121 à 122"], ["E", "p.124 à 125"], ["P", "p.128 à 129"]],v:[]},
+ {id:"1.9",t:"Synthèse des savoirs",s:[["C", "p.135 à 141 + p.143 à 144 + p.147"]],v:[]},
+ {id:"1.10",t:"Situations de vie",s:[["S", "p.153 à 162"]],v:[]}
+],fin:{p:"p.164 à 172"}}
+],
+ pret:"p.175 #3 + p.176 à 177 + p.179 à 182 + p.191 à 192 + p.196 + p.200"},
+"MAT-4273-2":{titre:"Représentation géométrique en contexte fondamental 1",chapitres:[
+{n:1,titre:"Relations trigonométriques dans le triangle",sections:[
+ {id:"1.1",t:"Éléments du triangle",s:[["O", "Lire p.4"], ["E", "p.5 à 6"], ["P", "p.7"]],v:[]},
+ {id:"1.2",t:"Triangle rectangle",s:[["O", "Lire p.8 à 9"], ["E", "p.10 à 12"], ["P", "p.13 à p.15"]],v:[["i8qgu6yjPJk", "Théorème de Pythagore"]]},
+ {id:"1.3",t:"Rapports trigonométriques dans le triangle rectangle",s:[["O", "Lire p.17 à 18"], ["E", "p.19 à 20"], ["P", "p.21 à 22"]],v:[["zPvzJsVFDgk", "Rapports trigonométriques"]]},
+ {id:"1.4",t:"Recherche de la mesure d'un côté d'un triangle rectangle à l'aide des rapports trigonométriques",s:[["O", "Lire p.23 à 25"], ["E", "p.26 à 28"], ["P", "p.29 à 33"]],v:[]},
+ {id:"1.5",t:"Calcul de la mesure d'un angle d'un triangle rectangle à l'aide des rapports trigonométriques",s:[["O", "Lire p.35 à 36"], ["E", "p.37 à 39"], ["P", "p.40 à 43"]],v:[]},
+ {id:"1.6",t:"Loi des sinus",s:[["O", "p.45 à 46"], ["E", "p.47 à 48"], ["P", "p.49 à 52"]],v:[["lr8RdAN9DZg", "Loi des sinus"]]},
+ {id:"1.7",t:"Loi des cosinus",s:[["O", "Lire p.54"], ["E", "p.55 à 56"], ["P", "p.57 à 60"]],v:[["y8w7k0kdalI", "Loi des cosinus"]]},
+ {id:"1.8",t:"Aire d'un triangle",s:[["O", "Lire p.61 à 62"], ["E", "p.63 à 64"], ["P", "p.65 à 67"]],v:[["31_I5xCimfQ", "Formule de Héron"]]},
+ {id:"1.9",t:"Synthèse des savoirs",s:[["C", "p.70 à 82"]],v:[]},
+ {id:"1.10",t:"Situations de vie",s:[["S", "p.88 à 91 + p.93 + p.97 à 103"]],v:[]}
+],fin:{devoir:1,p:"p.108 à 115"}},
+{n:2,titre:"Triangles isométriques et triangles semblables",sections:[
+ {id:"2.1",t:"Divers types d'angles",s:[["O", "Lire p.120 à 122"], ["E", "p.123 à 124"], ["P", "p.125 à 126"]],v:[["4ftS5LUeYKE", "Les types d'angles"]]},
+ {id:"2.2",t:"Triangles isométriques",s:[["O", "Lire p.127 à 128"], ["E", "p.129 à 132"], ["P", "p.133 à 136"]],v:[["RkJYXl1GBmU", "Cas de congruence des triangles"]]},
+ {id:"2.3",t:"Triangles semblables",s:[["O", "Lire p.137 à 139"], ["E", "p.140 à 142"], ["P", "p.143 à 148"]],v:[["sYSB40shm4o", "Cas de similitude des triangles (partie 1)"], ["cCo5QB021Pk", "Cas de similitude des triangles (partie 2)"]]},
+ {id:"2.4",t:"Relations métriques dans le triangle rectangle",s:[["O", "Lire p.149 à 154"], ["E", "p.155 à 158"], ["P", "p.159 à 164"]],v:[["FAOJHeXr1sc", "Relations métriques dans le triangle rectangle"]]},
+ {id:"2.5",t:"Trois nouveaux énoncés géométriques",s:[["O", "Lire p.165 à 170"], ["E", "p.171 à 172"], ["P", "p.173 à 175"]],v:[]},
+ {id:"2.6",t:"Figures équivalentes",s:[["O", "Lire p.176"], ["E", "p.177 à 180"], ["P", "p.181 à 182"]],v:[["x8JcybIId58", "Lignes, figures et solides équivalents"]]},
+ {id:"2.7",t:"Synthèse des savoirs",s:[["C", "p.185 à 191"]],v:[]},
+ {id:"2.8",t:"Situations de vie",s:[["S", "p.197 à 201 + p.204 à 212"]],v:[]}
+],fin:{devoir:2,p:"p.214 à 220"}},
+{n:3,titre:"Géométrie analytique",sections:[
+ {id:"3.1",t:"Pente d'une droite dans le plan cartésien",s:[["O", "Lire p.224 à 225"], ["E", "p.226 à 228"], ["P", "p.229 à 232"]],v:[["bMkDwGajuao", "Pentes de droites parallèles et perpendiculaires (écoute jusqu'à 16:30)"], ["vjyhIRwu6-A", "Pente d'une droite"]]},
+ {id:"3.2",t:"Distance entre deux points du plan cartésien",s:[["O", "Lire p.233"], ["E", "p.234 à 235"], ["P", "p.236 à 240"]],v:[["hOWTWkuk-m0", "Distance entre deux points"]]},
+ {id:"3.3",t:"Synthèse des savoirs",s:[["C", "p.242 à 246"]],v:[]},
+ {id:"3.4",t:"Situations de vie",s:[["S", "p.252 à 255"]],v:[]}
+],fin:{p:"p.260 à 268"}}
+],
+ pret:"p.269 à 279 + p.284 à 286 + p.290 à 294 + p.296"},
+"MAT-5150-2":{titre:"Optimisation en contexte général II",chapitres:[
+{n:1,titre:"Programmation linéaire",sections:[
+ {id:"1.1",t:"Résolution algébrique d'un système de deux équations à deux inconnues",s:[["O", "Lire p.4 à 8"], ["E", "p.9 à 12"], ["P", "p.13 à 16"]],v:[]},
+ {id:"1.2",t:"Résolution et représentation graphique d'inéquations du premier degré à deux variables",s:[["O", "Lire p.17 à 19 ou"], ["E", "p.20 à 21"], ["P", "p.22 à 24"]],v:[]},
+ {id:"1.3",t:"Systèmes d'inéquations du premier degré à deux variables",s:[["O", "Lire p.25 à 27"], ["E", "p.28 à 29"], ["P", "p.30 à 33"]],v:[]},
+ {id:"1.4",t:"Représentation algébrique et graphique des contraintes",s:[["O", "Lire p.34 à 35"], ["E", "p.35 à 39"], ["P", "p.40 à 46"]],v:[]},
+ {id:"1.5",t:"Analyse des sommets d'un polygone de contraintes",s:[["O", "Lire p.47 à 49"], ["E", "p.50 à 53"], ["P", "p.54 à 59"]],v:[]},
+ {id:"1.6",t:"Synthèse des savoirs",s:[["C", "p.62 à 67"]],v:[]},
+ {id:"1.7",t:"Situations de vie",s:[["S", "p.68 à 74 + p.75 #1 + p.77 #2 + p.84 #5"]],v:[]}
+],fin:{devoir:1,p:"p.93 à 97"}},
+{n:2,titre:"Les graphes",sections:[
+ {id:"2.1",t:"Les composantes d'un graphe",s:[["O", "Lire p.100 à 103"], ["E", "p.104 à 106"], ["P", "p.107"]],v:[]},
+ {id:"2.2",t:"Les différents types de graphes",s:[["O", "Lire p.108 à 110"], ["E", "p.111 à 112"], ["P", "p.113 et 114"]],v:[]},
+ {id:"2.3",t:"Chaînes et cycles eulériens",s:[["O", "Lire p.116"], ["E", "p.117 à 119"], ["P", "p.120 et 121"]],v:[]},
+ {id:"2.4",t:"Chaînes et cycles hamiltoniens",s:[["O", "Lire p.123"], ["E", "p.124 et 125"], ["P", "p.127"]],v:[]},
+ {id:"2.5",t:"Chaînes plus courtes",s:[["O", "Lire p.129"], ["E", "p.130 à 133"], ["P", "p.134 à 136"]],v:[]},
+ {id:"2.6",t:"Arbre de valeur minimale ou maximale",s:[["O", "p.137"], ["E", "p.137 à 142"], ["P", "p.143 à 145"]],v:[]},
+ {id:"2.7",t:"Nombre chromatique",s:[["O", "Lire p.146"], ["E", "p.146 à 151"], ["P", "p.152 et 153"]],v:[]},
+ {id:"2.8",t:"Chemin critique de valeur maximale",s:[["O", "Lire p.154"], ["E", "p.155 à 157"], ["P", "p.158 à 160"]],v:[]},
+ {id:"2.9",t:"Synthèse des savoirs",s:[["C", "p.164 à 170"]],v:[]},
+ {id:"2.10",t:"Situations de vie",s:[["S", "p.171 à 175 (facultatif) + p.176 à 183"]],v:[]}
+],fin:{devoir:2,p:"p.185 à 189"}},
+{n:3,titre:"Optimisation spatiale",sections:[
+ {id:"3.1",t:"Loi des cosinus",s:[["O", "Lire p.192 à 196"], ["E", "p.197 et 198"], ["P", "p.199 à 203"]],v:[]},
+ {id:"3.2",t:"Polygone régulier",s:[["O", "Lire p.204 et 205"], ["E", "p.206 à 208"], ["P", "p.209 et 210"]],v:[]},
+ {id:"3.3",t:"Polygones isométriques, semblables, équivalents",s:[["O", "Lire p.211 à 214"], ["E", "p.214 et 215"], ["P", "p.216 à 220"]],v:[]},
+ {id:"3.4",t:"Solides isométriques, semblables, équivalents",s:[["O", "Lire p.221 à 225"], ["E", "p.226 à 229"], ["P", "p.230 à 235"]],v:[]},
+ {id:"3.5",t:"Synthèse des savoirs",s:[["C", "p.238 à 242"]],v:[]},
+ {id:"3.6",t:"Situations de vie",s:[["S", "p.243 à 249 (facultatif) + p.250 à 252"]],v:[]}
+],fin:{p:"p.255 à 259"}}
+],
+ pret:"Prétest du livre : p.271 à 274 + p.275 à 286"},
+"MAT-5151-1":{titre:"Modélisation algébrique et graphique en contexte général II",chapitres:[
+{n:1,titre:"Mathématiques financières",sections:[
+ {id:"1.1",t:"Les pourcentages",s:[["O", "Lire p.4 et 5"], ["E", "p.5 et 6"], ["P", "p.7 et 8"]],v:[]},
+ {id:"1.2",t:"Les exposants",s:[["O", "Lire p.9 et 10"], ["E", "p.11 et 12"], ["P", "p.13 et 14"]],v:[]},
+ {id:"1.3",t:"Les logarithmes",s:[["O", "Lire p.15 à 17"], ["E", "p.18"], ["P", "p.19 à 21"]],v:[]},
+ {id:"1.4",t:"Fonction exponentielle",s:[["O", "Lire p.24 à 27"], ["E", "p.28 et 29"], ["P", "p.30 à 34"]],v:[]},
+ {id:"1.5",t:"Résolution d'une équation exponentielle",s:[["O", "Lire p.35 et 36"], ["E", "p.37"], ["P", "p.38 à 43"]],v:[]},
+ {id:"1.6",t:"Résolution d'une équation logarithmique",s:[["O", "Lire p.46 et 47"], ["E", "p.47 et 48"], ["P", "p.49 à 56 Choisir les exercices"]],v:[]},
+ {id:"1.7",t:"Intérêt simple",s:[["O", "Lire p.59 à 61"], ["E", "p.61 et 62"], ["P", "p.63 à 65"]],v:[]},
+ {id:"1.8",t:"Intérêt composé",s:[["O", "Lire p.66 à 68"], ["E", "p.68 et 69"], ["P", "p.70 à 75 Choisir"]],v:[]},
+ {id:"1.9",t:"Synthèse des savoirs",s:[["C", "p.78 à 87"]],v:[]},
+ {id:"1.10",t:"Situations de vie",s:[["S", "p.88 à 90 + p.91 à 95"]],v:[]}
+],fin:{devoir:1,p:"p.97 à 101"}}
+],
+ pret:"Prétest du livre"},
+"MAT-5152-1":{titre:"Modèle de répartition de votes et expérience aléatoire",chapitres:[
+{n:1,titre:"Probabilité",sections:[
+ {id:"1.1",t:"Probabilité théorique, fréquentielle et subjective",s:[["O", "Lire p.4 et 5"], ["E", "p.5 et 6"], ["P", "p.7"]],v:[]},
+ {id:"1.2",t:"Probabilité et chance",s:[["O", "Lire p.8 et 9"], ["E", "p.10 à 12"], ["P", "p.13 à 15"]],v:[]},
+ {id:"1.3",t:"Dénombrement et diagramme en arbre",s:[["O", "Lire p.16 à 18"], ["E", "p.18 à 21"], ["P", "p.22 à 26"]],v:[]},
+ {id:"1.4",t:"Événements mutuellement exclusifs",s:[["O", "Lire p.27 à 29"], ["E", "p.30 à 33"], ["P", "p.34 et 35"]],v:[]},
+ {id:"1.5",t:"Événements dépendants ou indépendants",s:[["O", "Lire p.36"], ["E", "p.37 et 38"], ["P", "p.39 et 40"]],v:[]},
+ {id:"1.6",t:"Arbre de probabilités",s:[["O", "Lire p.41"], ["E", "p.42 et 43"], ["P", "p.44 et 47"]],v:[]},
+ {id:"1.7",t:"Probabilité conditionnelle",s:[["O", "Lire p.48 à 51"], ["E", "p.52 à 55"], ["P", "p.56 à 59"]],v:[]},
+ {id:"1.8",t:"Espérance mathématique",s:[["O", "Lire p.61 et 62"], ["E", "p.63 et 64"], ["P", "p.65 à 69"]],v:[]},
+ {id:"1.9",t:"Synthèse des savoirs",s:[["C", "p.75 à 88"]],v:[]},
+ {id:"1.10",t:"Situations de vie",s:[["S", "p.89 à 91 + p.94 à 97 + p.98 à 101 (facultatif)"]],v:[]}
+],fin:{devoir:1,p:"p.103 à 107"}},
+{n:2,titre:"Modèles de répartition équitable",sections:[
+ {id:"2.1",t:"Moyenne pondérée",s:[["O", "Lire p.110"], ["E", "p.111 et 112"], ["P", "p.113 et 144"]],v:[]},
+ {id:"2.2",t:"Les scrutins à la majorité et à la pluralité",s:[["O", "Lire p.115 et 116"], ["E", "p.117 et 118"], ["P", "p.119 et 120"]],v:[]},
+ {id:"2.3",t:"La méthode de Borda",s:[["O", "Lire p.121"], ["E", "p.122 et 123"], ["P", "p.124 à 126"]],v:[]},
+ {id:"2.4",t:"Le critère de Condorcet",s:[["O", "Lire p.128 et 129"], ["E", "p.130 et 131"], ["P", "p.132 et 133"]],v:[]},
+ {id:"2.5",t:"Le vote par élimination",s:[["O", "p.136 et 137"], ["E", "p.137 à 139"], ["P", "p.140 et 141"]],v:[]},
+ {id:"2.6",t:"Le vote par assentiment",s:[["O", "Lire p.142 et 143"], ["E", "p.143 et 144"], ["P", "p.145 à 147"]],v:[]},
+ {id:"2.7",t:"La répartition proportionnelle",s:[["O", "Lire p.148 et 149"], ["E", "p.149 à 151"], ["P", "p.152 et 153"]],v:[]},
+ {id:"2.8",t:"Synthèse des savoirs",s:[["C", "p.155 à 163"]],v:[]},
+ {id:"2.9",t:"Situations de vie",s:[["S", "p.164 à 172 + p.173 à 176 + p.177 à 182 (facultatif)"]],v:[]}
+],fin:{p:"p.186 à 193"}}
+],
+ pret:"p.195 à 207 + p.208 à 222"},
+"MAT-5170-2":{titre:"Optimisation en contexte fondamental",chapitres:[
+{n:1,titre:"Programmation linéaire",sections:[
+ {id:"1.1",t:"Résolution algébrique d'un système de deux équations à deux inconnues",s:[["O", "Lire p.4 à 8"], ["E", "p.9 à 12"], ["P", "p.13 à 16"]],v:[]},
+ {id:"1.2",t:"Résolution et représentation graphique d'inéquations du premier degré à deux variables",s:[["O", "Lire p.17 à 19"], ["E", "p.20 et 21"], ["P", "p.22 à 24"]],v:[]},
+ {id:"1.3",t:"Systèmes d'inéquations du premier degré à deux variables",s:[["O", "Lire p.25 ou"], ["E", "p.26 à 29"], ["P", "p.30 à 33"]],v:[]},
+ {id:"1.4",t:"Représentation algébrique et graphique des contraintes",s:[["O", "Lire p.34 et 35"], ["E", "p.36 à 39"], ["P", "p.40 à 46"]],v:[]},
+ {id:"1.5",t:"Analyse des sommets d'un polygone de contraintes",s:[["O", "Lire p.47 à 49"], ["E", "p.50 à 53"], ["P", "p.54 à 59"]],v:[]},
+ {id:"1.6",t:"Vue d'ensemble : synthèse des savoirs",s:[["C", "p.62 à 67"]],v:[]},
+ {id:"1.7",t:"Situations de vie",s:[["S", "p.68 à 75 + p.76 à 79 #1 et #2 + p.85 #3 + p.91 #8"]],v:[]}
+],fin:{devoir:1,p:"p.94 à 101"}}
+],
+ pret:"Prétest du livre : p.102 à 109 + p.110 à 124"},
+"MAT-5171-2":{titre:"Modélisation algébrique et graphique en contexte fondamental II",chapitres:[
+{n:1,titre:"Fonctions valeur absolue, racine carrée et rationnelle",sections:[
+ {id:"1.1",t:"Résolution d'une équation valeur absolue",s:[["O", "Lire p.4 et 5"], ["E", "p.5 et 6"], ["P", "p.7 à 9"]],v:[]},
+ {id:"1.2",t:"La fonction valeur absolue",s:[["O", "Lire p.10 à 13"], ["E", "p.14 à 16"], ["P", "p.17 à 23"]],v:[]},
+ {id:"1.3",t:"Résolution d'une inéquation valeur absolue",s:[["O", "Lire p.24 et 25"], ["E", "p.25 à 27"], ["P", "p.28 à 31"]],v:[]},
+ {id:"1.4",t:"Expressions numériques impliquant des radicaux",s:[["O", "Lire p.33 et 34"], ["E", "p.35 et 36"], ["P", "p.37 à 40"]],v:[]},
+ {id:"1.5",t:"Résolution d'une équation racine carrée",s:[["O", "Lire p.41"], ["E", "p.42 à 44"], ["P", "p.45 et 46"]],v:[]},
+ {id:"1.6",t:"La fonction racine carrée",s:[["O", "Lire p.47 à 50"], ["E", "p.51 à 54"], ["P", "p.55 à 60"]],v:[]},
+ {id:"1.7",t:"Résolution d'une inéquation racine carrée",s:[["O", "Lire p.61 et 62"], ["E", "p.62 à 64"], ["P", "p.65 à 67"]],v:[]},
+ {id:"1.8",t:"Résolution d'une équation rationnelle",s:[["O", "Lire p.70"], ["E", "p.71 et 72"], ["P", "p.73"]],v:[]},
+ {id:"1.9",t:"La fonction rationnelle",s:[["O", "Lire p.74 à 77"], ["E", "p.78 à 81"], ["P", "p.82 à 87"]],v:[]},
+ {id:"1.10",t:"Résolution d'une inéquation rationnelle",s:[["O", "Lire p.88"], ["E", "p.89 et 90"], ["P", "p.91 et 92"]],v:[]},
+ {id:"1.11",t:"Synthèse des savoirs",s:[["C", "p.96 à 105"]],v:[]},
+ {id:"1.12",t:"Situations de vie",s:[["S", "p.107 et 108 + p.109 à 117"]],v:[]}
+],fin:{devoir:1,p:"p.119 à 123"}},
+{n:2,titre:"Fonctions exponentielles, logarithmiques, trigonométriques et définies par parties",sections:[
+ {id:"2.1",t:"Calculs avec des exposants",s:[["O", "Lire p.126 et 127"], ["E", "p.128"], ["P", "p.129"]],v:[]},
+ {id:"2.2",t:"Les logarithmes",s:[["O", "Lire p.130 et 135 Lois Exercices"], ["E", "p.136"], ["P", "p.137 et 138"]],v:[]},
+ {id:"2.3",t:"Résolution d'une équation exponentielle",s:[["O", "Lire p.141 et 142"], ["E", "p.143 à 145"], ["P", "p.146 et 147"]],v:[]},
+ {id:"2.4",t:"La fonction exponentielle",s:[["O", "Lire p.150 à 154"], ["E", "p.155 à 158"], ["P", "p.159 à 162"]],v:[]},
+ {id:"2.5",t:"Résolution d'une inéquation exponentielle",s:[["O", "p.165"], ["E", "p.166 à 168"], ["P", "p.169 et 170"]],v:[]},
+ {id:"2.6",t:"Résolution d'une équation logarithmique",s:[["O", "Lire p.171"], ["E", "p.172 à 174"], ["P", "p.175 à 178"]],v:[]},
+ {id:"2.7",t:"La fonction logarithmique",s:[["O", "Lire p.179 à 184"], ["E", "p.185 à 187"], ["P", "p.188 à 192"]],v:[]},
+ {id:"2.8",t:"Résolution d'une inéquation logarithmique",s:[["O", "Lire p.193"], ["E", "p.193 à 196"], ["P", "p.197 à 199"]],v:[]},
+ {id:"2.9",t:"Les fonctions sinusoïdales",s:[["O", "Lire p.202 à 212 et"], ["E", "p.213 à 216"], ["P", "p.217 à 221"]],v:[]},
+ {id:"2.10",t:"Résolution d'équations et d'inéquations comportant un sinus ou un cosinus",s:[["O", "Lire p.222 à 223"], ["E", "p.224 à 226"], ["P", "p.227 à 237"]],v:[]},
+ {id:"2.11",t:"La fonction tangente",s:[["O", "Lire p.238 à 241 Tracer Trouver la règle"], ["E", "p.242 à 244"], ["P", "p.245 à 247"]],v:[]},
+ {id:"2.12",t:"Résolution d'équations et d'inéquations comportant une tangente",s:[["O", "Lire p.248 et 249 Équation Situation apprentissage"], ["E", "p.249 à 252"], ["P", "p.253 à 255"]],v:[]},
+ {id:"2.13",t:"La fonction définie par parties",s:[["O", "Lire p.256 et 257"], ["E", "p.258 à 261"], ["P", "p.262 et 263"]],v:[]},
+ {id:"2.14",t:"Opérations sur les fonctions",s:[["O", "Lire p.264 Addition/Sous Multiplication/div"], ["E", "p.264 à 271"], ["P", "p.272 à 276"]],v:[]},
+ {id:"2.15",t:"Composition de fonctions",s:[["O", "Lire p.277 ou"], ["E", "p.278"], ["P", "p.279 à 282"]],v:[]},
+ {id:"2.16",t:"Recherche du type de lien de dépendance",s:[["O", "Lire p.283 à 286"], ["E", "p.286 à 288"], ["P", "p.289 et 290"]],v:[]},
+ {id:"2.17",t:"Synthèse des savoirs",s:[["C", "p.293 à 303"]],v:[]},
+ {id:"2.18",t:"Situations de vie",s:[["S", "p.304 à 307 + p.308 à 315"]],v:[]}
+],fin:{p:"p.317 à 323"}}
+],
+ pret:"Prétest du livre : p.324 à 366"},
+"MAT-5173-2":{titre:"Représentation géométrique en contexte fondamental II",chapitres:[
+{n:1,titre:"Les coniques",sections:[
+ {id:"1.1",t:"Le cercle",s:[["O", "Lire p.4 à 7"], ["E", "p.8 et 9"], ["P", "p.10 à 17 + p.18 c) + p.18 d) (facultatif)"]],v:[]},
+ {id:"1.2",t:"La parabole",s:[["O", "Lire p.20 à 28"], ["E", "p.29 à 30"], ["P", "p.31 à 42"]],v:[]},
+ {id:"1.3",t:"L'ellipse",s:[["O", "Lire p.45 à 51"], ["E", "p.52 à 55"], ["P", "p.56 à 62"]],v:[]},
+ {id:"1.4",t:"L'hyperbole",s:[["O", "Lire p.65 à 72"], ["E", "p.73 à 78"], ["P", "p.79 à 86"]],v:[]},
+ {id:"1.5",t:"Résolution d'un système d'équations du second degré en relation avec les coniques",s:[["O", "Lire p.88 à 91"], ["E", "p.92 à 94"], ["P", "p.95 et 97"]],v:[]},
+ {id:"1.6",t:"Synthèse des savoirs",s:[["C", "p.102 à 111 + p.112-113 #7a), b), c) #7 d) (facultatif)"]],v:[]},
+ {id:"1.7",t:"Situations de vie",s:[["S", "p.119 et 120 + p.122 à 130"]],v:[]}
+],fin:{devoir:1,p:"p.132 à 136"}},
+{n:2,titre:"Trigonométrie",sections:[
+ {id:"2.1",t:"Le cercle trigonométrique",s:[["O", "Lire p.140 à 156"], ["E", "p.157"], ["P", "p.158 à 161"]],v:[]},
+ {id:"2.2",t:"Les rapports trigonométriques",s:[["O", "Lire p.162 à 169"], ["E", "p.170 à 173"], ["P", "p.174 à 180"]],v:[]},
+ {id:"2.3",t:"Identités trigonométriques",s:[["O", "Lire p.181 à 187"], ["E", "p.188 et 189"], ["P", "p.190 à 198"]],v:[]},
+ {id:"2.4",t:"Sinus, cosinus ou tangente d'une somme ou d'une différence de deux angles",s:[["O", "Lire p.199 à 202"], ["E", "p.203 et 204"], ["P", "p.205 et 206"]],v:[]},
+ {id:"2.5",t:"Synthèse des savoirs",s:[["C", "p.209 à 215"]],v:[]},
+ {id:"2.6",t:"Situations de vie",s:[["S", "p.219 à 224"]],v:[]}
+],fin:{devoir:2,p:"p.225 à 229"}},
+{n:3,titre:"Les vecteurs",sections:[
+ {id:"3.1",t:"Les vecteurs",s:[["O", "Lire p.232 à 238"], ["E", "p.239 à 241"], ["P", "p.242 à 244"]],v:[]},
+ {id:"3.2",t:"Addition et soustraction de vecteurs",s:[["O", "Lire p.246 à 250"], ["E", "p.251 à 254"], ["P", "p.255 à 260"]],v:[]},
+ {id:"3.3",t:"Multiplication d'un vecteur par un scalaire",s:[["O", "Lire p.261 à 264"], ["E", "p.265 et 266"], ["P", "p.267 à 270"]],v:[]},
+ {id:"3.4",t:"Produit scalaire de deux vecteurs",s:[["O", "Lire p.271 à 273"], ["E", "p.273 et 274"], ["P", "p.275 à 279"]],v:[]},
+ {id:"3.5",t:"Point de partage",s:[["O", "Lire p.281 et 281"], ["E", "p.282 à 285"], ["P", "p.286 à 288"]],v:[]},
+ {id:"3.6",t:"Propriétés des vecteurs",s:[["O", "Lire p.290 et 291"], ["E", "p.291 à 294"], ["P", "p.294 à 297 #20 (facultatif)"]],v:[]},
+ {id:"3.7",t:"Synthèse des savoirs",s:[["C", "p.304 à 315"]],v:[]},
+ {id:"3.8",t:"Situations de vie",s:[["S", "p.318 et 319 + p.320 à 326"]],v:[]}
+],fin:{p:"p.328 à 332"}}
+],
+ pret:"Prétest du livre : p.333 à 355"}};
+const KLAB={O:"Outils",E:"Exemples",P:"Pratique",C:"Consolidation",S:"Situations"};
+/* Couleurs d'expédition : une famille par parcours, une teinte par livre */
+const EXPCOL={"MAT-3051-2":"#14507A","MAT-3052-2":"#1E6B45","MAT-3053-2":"#5A2E8A",
+ "MAT-4151-1":"#9A3B1E","MAT-4152-1":"#B5651D","MAT-4153-2":"#8A6D0B",
+ "MAT-4271-2":"#0F6B73","MAT-4272-2":"#2D4F9E","MAT-4273-2":"#6B2F5A",
+ "MAT-5150-2":"#7A2E2E","MAT-5151-1":"#4A5A16","MAT-5152-1":"#245E8A",
+ "MAT-5170-2":"#3E3E8F","MAT-5171-2":"#8A2F5E","MAT-5173-2":"#1F5E4A"};
+const expCol=c=>EXPCOL[c]||"#1B2540";
+/* Préparer chaque cours : étapes et jalons */
+Object.entries(COURSES).forEach(([code,c])=>{
+  c.code=code;c.steps=[];c.chapitres.forEach(ch=>ch.sections.forEach(s=>s.s.forEach(([k])=>c.steps.push({id:s.id+"-"+k,ch:ch.n,sec:s.id}))));
+  const nDev=c.chapitres.filter(ch=>ch.fin.devoir).length;
+  c.jalons=c.chapitres.map(ch=>({id:"c"+ch.n,ch:ch.n,t:ch.fin.devoir?(nDev>1?"Devoir "+ch.fin.devoir+" de "+nDev:"Devoir")+" : situation d'évaluation du chapitre "+ch.n:"Situation d'évaluation du chapitre "+ch.n,d:ch.fin.p+(ch.fin.devoir?", envoie-le en photo sur Teams":", corrigée par ton prof"),ecl:10,pts:5}))
+   .concat([{id:"am",ch:99,t:"Aide-mémoire",d:"Une page recto, approuvée par ton prof",ecl:10,pts:3},
+   {id:"pret",ch:99,t:"Prêt pour l'évaluation de fin de module",d:c.pret,ecl:15,pts:5},
+   {id:"pretest",ch:99,t:"Prétest",d:"Envoie-le sur Teams",ecl:15,pts:5},
+   {id:"exam",ch:99,t:"Examen final",d:"Réussi = sigle réussi",ecl:50,pts:0}]);
+  c.base=c.steps.length+c.jalons.reduce((n,j)=>n+j.pts,0);
+});
+const TITRES=[["Argonaute",0],["Héros",.06],["Demi-dieu",.15],["Muse",.27],["Titan",.40],["Hermès",.53],["Apollon",.66],["Athéna",.79],["Poséidon",.92],["Zeus",1]];
+const REACTIONS=["👍 Vu !","💪 Lâche pas !","🔥 Belle semaine !","🎯 Bravo pour l'examen !","🙌 Content d'avoir de tes nouvelles","💬 Je t'écris sur Teams"];
+const TEAMS_MSG=["Salut {p} ! Comment ça va avec tes maths ?","Allo {p} ! Comment ça avance de ton côté ?","Salut {p} ! Je prenais de tes nouvelles. Comment ça se passe avec tes maths ?","Allo {p} ! Ça va bien ? Où en es-tu dans ton cahier ?","Bonjour {p} ! Comment ça se passe avec ton cours ?"];
+const RAPPELS=["T'as fait des maths cette semaine ? N'oublie pas de le noter !","Petit rappel : ce que tu fais compte seulement si tu le notes 😉","Une page, dix minutes, un coucou… tout compte. Tu le notes ?","Avant de fermer ta semaine, tu veux inscrire ce que tu as fait ?"];
+const FIER=["J'ai fait plusieurs pages","J'ai compris une notion difficile","Grosse séance de travail","J'ai refait un exercice raté","Autre"];
+
+const VERSION="1.4";
+const API="https://script.google.com/macros/s/AKfycbyYer5yP18I3xuw472DaEzF-x3_q97bh57_Y1smg1BQnZlKvA5J7ezYjr38ajvVLMnG/exec";
+/* Mode : élève (par défaut), prof (#prof ou dossier /prof/), démo (#demo) */
+const MODE=(()=>{const h=location.hash.toLowerCase();if(h==="#demo")return"demo";if(h==="#prof"||window.MATHFAD_PROF)return"prof";if(h==="#eleve")return"eleve";return window.MATHFAD_DEMO?"demo":"eleve"})();
+const LIVE=MODE!=="demo";
+const PROF_EMAIL="leclercc@cs-soreltracy.qc.ca";
+const SIGLES=Object.keys(COURSES);
+
+/* ---------- Dates ---------- */
+const DAY=864e5;
+const today=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+const wStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x};
+const wKey=d=>{const x=wStart(d);return x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate()};
+const iso=d=>new Date(d).toISOString();
+const fmt=d=>new Date(d).toLocaleDateString("fr-CA",{day:"numeric",month:"short"});
+const fmtY=d=>new Date(d).toLocaleDateString("fr-CA",{day:"numeric",month:"long",year:"numeric"});
+const mid=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const daysAgo=d=>Math.round((mid(today())-mid(new Date(d)))/DAY);
+const rel=d=>{const n=daysAgo(d);return n<=0?"aujourd'hui":n===1?"hier":"il y a "+n+" jours"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short=c=>c.replace(/^MAT-(\d+)-\d$/,"MAT-$1");
+
+/* ---------- Données fictives ---------- */
+function rng(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+const newProg=start=>({start,end:null,materiel:null,steps:{},jalons:{}});
+function blank(o){return{id:o.id,prenom:o.prenom,email:o.email,code:o.code,start:o.start,statut:"cours",archived:false,sigles:o.sigles,pauses:[],prog:{},activity:[],mots:[],seen:{lv:{},valid:{},exp:[]}}}
+function makeStudent(o){
+  const r=rng(o.seed),T=today(),ws=wStart(T);
+  const s=blank({id:o.id,prenom:o.prenom,email:o.email,code:o.code,start:iso(T-o.startDays*DAY),sigles:SIGLES.map(c=>({code:c,etat:"afaire"}))});
+  const wd=w=>{let d=new Date(ws.getTime()-w*7*DAY+(1+Math.floor(r()*5))*DAY);d.setHours(19,0,0,0);if(d>T)d=new Date(T.getTime()-2*3600e3);return d};
+  let first=true;
+  o.progs.forEach(p=>{
+    const c=COURSES[p.code],sg=s.sigles.find(x=>x.code===p.code);
+    const pr=newProg(iso(T-p.startDays*DAY));pr.materiel=iso(T-p.startDays*DAY+DAY*0.5);
+    const dates=p.weeks.slice().sort((a,b)=>b-a).map(wd);
+    dates.forEach((d,i)=>{
+      if(first&&i===0){s.activity.push({id:"a"+o.id+p.code+"c",date:iso(d),type:"coucou",text:o.firstMsg||"Bonjour, je commence mon cours !",reaction:"🙌 Content d'avoir de tes nouvelles"});first=false}
+      s.activity.push({id:"a"+o.id+p.code+i,date:iso(d),type:"maths",reaction:(r()<.25?"🔥 Belle semaine !":null)});
+      if(r()<.2)s.activity.push({id:"a"+o.id+p.code+i+"f",date:iso(d),type:"fier",text:FIER[Math.floor(r()*4)],reaction:null});
+    });
+    for(let i=0;i<p.nSteps&&i<c.steps.length;i++){const d=dates[Math.min(dates.length-1,Math.floor(i/p.nSteps*dates.length))];pr.steps[c.steps[i].id]=iso(d)}
+    Object.entries(p.jal||{}).forEach(([k,v])=>{const d=dates[dates.length-1-(v.ago||0)]||dates[dates.length-1];pr.jalons[k]={status:v.st,sent:iso(d),valid:v.st==="valide"?iso(d):null}});
+    if(p.endDays!=null){pr.end=iso(T-p.endDays*DAY);sg.etat="reussi"}else sg.etat="cours";
+    s.prog[p.code]=pr;
+  });
+  (o.extra||[]).forEach((e,i)=>s.activity.push(Object.assign({id:"x"+o.id+i},e,{date:iso(T-e.ago*DAY)})));
+  (o.mots||[]).forEach((m,i)=>s.mots.push({id:"m"+o.id+i,date:iso(T-m.ago*DAY),text:m.text,vu:!!m.vu}));
+  if(o.pause){s.statut="pause";s.pauses.push({start:iso(T-o.pause*DAY),end:null})}
+  Object.keys(s.prog).forEach(c=>{s.seen.lv[c]=levelOf(s,c);s.seen.valid[c]=Object.keys(s.prog[c].jalons).filter(k=>s.prog[c].jalons[k].status==="valide");s.seen.exp.push(c)});
+  return s;
+}
+function seed(){
+  const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+  return {v:VERSION,students:[
+   makeStudent({id:"s1",seed:7,prenom:"Alex",email:"alex.exemple@exemple.ca",code:"MX4K7Q",startDays:70,progs:[{code:"MAT-3051-2",startDays:70,weeks:[9,8,7,5,4,3,2,1],nSteps:26,jal:{c1:{st:"valide",ago:3},c2:{st:"envoye",ago:0}}}],extra:[{ago:9,type:"coucou",text:"Grosse semaine au travail, je reprends lundi",reaction:"💪 Lâche pas !"}],mots:[{ago:1,text:"Belle constance, Alex ! Le chapitre 2 avance bien, continue comme ça."}]}),
+   makeStudent({id:"s2",seed:11,prenom:"Sam",email:"sam.exemple@exemple.ca",code:"PW8H2C",startDays:30,progs:[{code:"MAT-3051-2",startDays:30,weeks:[4,3,2,1,0],nSteps:57,jal:{c1:{st:"valide",ago:3},c2:{st:"valide",ago:2},c3:{st:"valide",ago:1},am:{st:"valide",ago:1},pret:{st:"valide",ago:0},pretest:{st:"envoye",ago:0}}}],mots:[{ago:6,text:"Wow, quel rythme ! Bravo Sam.",vu:true}]}),
+   makeStudent({id:"s3",seed:23,prenom:"Jo",email:"jo.exemple@exemple.ca",code:"TR6N9B",startDays:118,progs:[{code:"MAT-3051-2",startDays:118,weeks:[16,15,14,11,10,6,2],nSteps:9}],firstMsg:"Allo, c'est Jo !"}),
+   makeStudent({id:"s4",seed:31,prenom:"Maude",email:"maude.exemple@exemple.ca",code:"KD3V5J",startDays:3,progs:[{code:"MAT-3051-2",startDays:3,weeks:[0],nSteps:0}],firstMsg:"Bonjour ! J'ai reçu mon matériel."}),
+   makeStudent({id:"s5",seed:43,prenom:"Kevin",email:"kevin.exemple@exemple.ca",code:"BZ7L4M",startDays:300,progs:[{code:"MAT-3051-2",startDays:300,endDays:75,weeks:range(12,42).filter(w=>w%6!==0),nSteps:57,jal:{c1:{st:"valide"},c2:{st:"valide"},c3:{st:"valide"},am:{st:"valide"},pret:{st:"valide"},pretest:{st:"valide"},exam:{st:"valide"}}},{code:"MAT-3052-2",startDays:63,weeks:[8,7,6,5,3,2,1],nSteps:30,jal:{c1:{st:"envoye",ago:0}}}]}),
+   makeStudent({id:"s6",seed:57,prenom:"Léa",email:"lea.exemple@exemple.ca",code:"HN2W8R",startDays:90,progs:[{code:"MAT-3051-2",startDays:90,weeks:[11,10,9,8,7,6],nSteps:18,jal:{c1:{st:"valide",ago:1}}}],pause:38,firstMsg:"Salut ! Léa ici."})
+  ]};
+}
+
+/* ---------- Calculs ---------- */
+const curCode=s=>(s.sigles.find(x=>x.etat==="cours")||{}).code||null;
+const reussis=s=>s.sigles.filter(x=>x.etat==="reussi"&&s.prog[x.code]).map(x=>x.code).sort((a,b)=>new Date(s.prog[a].end)-new Date(s.prog[b].end));
+const dispCode=s=>curCode(s)||reussis(s).slice(-1)[0]||s.sigles[0].code;
+const inPause=(s,w)=>{const a=wStart(w),b=new Date(a.getTime()+7*DAY-1);return(s.pauses||[]).some(p=>new Date(p.start)<=b&&(!p.end||new Date(p.end)>=a))};
+function progDates(p){const o=Object.values(p.steps);Object.values(p.jalons).forEach(j=>j.sent&&o.push(j.sent));if(p.materiel)o.push(p.materiel);return o}
+function allDates(s){let o=s.activity.map(a=>a.date);Object.values(s.prog).forEach(p=>o=o.concat(progDates(p)));return o}
+function weekSet(s){return new Set(allDates(s).map(wKey))}
+function lastActive(s){const a=allDates(s).map(d=>+new Date(d));return a.length?new Date(Math.max(...a)):null}
+function weeksIn(s,code){const p=s.prog[code];if(!p)return 0;const a=new Date(p.start),b=p.end?new Date(p.end):new Date(8.64e15);
+  const ds=s.activity.map(x=>x.date).filter(d=>{const t=new Date(d);return t>=a&&t<=b}).concat(progDates(p));return new Set(ds.map(wKey)).size}
+const valid=(s,code,k)=>{const p=s.prog[code];return!!(p&&p.jalons[k]&&p.jalons[k].status==="valide")};
+function expPts(s,code){const c=COURSES[code],p=s.prog[code];if(!c||!p)return 0;
+  let n=Object.keys(p.steps).length;c.jalons.forEach(j=>{if(valid(s,code,j.id))n+=j.pts});
+  return n+Math.min(weeksIn(s,code)*3,Math.round(c.base*.3))}
+function levelOf(s,code){
+  if(!code||!COURSES[code]||!s.prog[code])return 0;
+  if(valid(s,code,"exam"))return 9;
+  const r=expPts(s,code)/COURSES[code].base;let l=0;for(let i=0;i<9;i++)if(r>=TITRES[i][1])l=i;return l}
+const levelNow=s=>levelOf(s,dispCode(s));
+function nextRatio(s,code){const l=levelOf(s,code);if(l>=8)return null;const r=expPts(s,code)/COURSES[code].base;return Math.max(0,Math.min(1,(r-TITRES[l][1])/(TITRES[l+1][1]-TITRES[l][1])))}
+function series(s){
+  const set=weekSet(s);let w=wStart(today());const curOn=set.has(wKey(w));
+  if(!curOn)w=new Date(w-7*DAY);let n=0,g=0;
+  while(g++<800){if(set.has(wKey(w)))n++;else if(!inPause(s,w))break;w=new Date(w-7*DAY)}
+  if(s.statut==="pause")return{n,state:"gel"};if(n===0)return{n:0,state:"pause"};return{n,state:curOn?"ok":"garder"};
+}
+function weekWalk(s,fn){const set=weekSet(s);let w=wStart(new Date(s.start));const end=wStart(today());while(w<=end){fn(set.has(wKey(w)),inPause(s,w),w);w=new Date(w.getTime()+7*DAY)}}
+function maxStreak(s){let best=0,n=0;weekWalk(s,(on,p)=>{if(on){n++;best=Math.max(best,n)}else if(!p)n=0});return best}
+function hadReturn(s){let gap=0,seen=false,ret=false;weekWalk(s,(on)=>{if(on){if(seen&&gap>=2)ret=true;seen=true;gap=0}else gap++});return ret}
+function eclairs(s){
+  let e=0;Object.entries(s.prog).forEach(([code,p])=>{const c=COURSES[code];e+=(p.materiel?2:0)+Object.keys(p.steps).length;if(c)c.jalons.forEach(j=>{if(valid(s,code,j.id))e+=j.ecl})});
+  const byWeek={};let first=true;
+  s.activity.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(a=>{const k=wKey(a.date);byWeek[k]=byWeek[k]||{c:0,f:0};
+    if(a.type==="coucou"){if(first){e+=5;first=false;byWeek[k].c=1}else if(byWeek[k].c<1){e+=1;byWeek[k].c++}}
+    if(a.type==="fier"&&byWeek[k].f<3){e+=2;byWeek[k].f++}});
+  return e;
+}
+const chapterDone=(s,code,n)=>{const c=COURSES[code],p=s.prog[code];return!!(c&&p)&&c.steps.filter(x=>x.ch===n).every(x=>p.steps[x.id])};
+function where(s){
+  if(s.statut==="pause")return"En pause";if(s.statut==="attente")return"En attente du prochain sigle";
+  const code=curCode(s);if(!code)return"";const c=COURSES[code],p=s.prog[code];if(!c||!p)return short(code);
+  const nx=c.steps.find(x=>!p.steps[x.id]);if(nx)return"Ch. "+nx.ch+" › "+nx.sec;
+  const j=c.jalons.find(j=>!valid(s,code,j.id));return j?j.t:"";
+}
+function trophies(s){
+  const hasC=s.activity.some(a=>a.type==="coucou"),R=reussis(s).length,anyCh=Object.keys(s.prog).some(c=>chapterDone(s,c,1));
+  return[["🤝","Premier contact",hasC],["🚀","Première semaine",weekSet(s).size>=1],["🔗","4 semaines de suite",maxStreak(s)>=4],["🏛️","10 semaines actives",weekSet(s).size>=10],["🌅","Retour après une pause",hadReturn(s)],["📘","Premier chapitre terminé",anyCh],["🏆","Premier sigle réussi",R>=1],["⛵","Deuxième expédition",Object.keys(s.prog).length>=2],["👑","Deux sigles réussis",R>=2]];
+}
+const pendingOf=s=>{const code=curCode(s)||dispCode(s),c=COURSES[code];return c?c.jalons.filter(j=>{const p=s.prog[code];return p&&p.jalons[j.id]&&p.jalons[j.id].status==="envoye"}):[]};
+const needsWord=s=>{if(s.archived||s.statut!=="cours")return false;const l=lastActive(s);return!l||daysAgo(l)>=7};
+
+/* ---------- Emblèmes ---------- */
+const COL=[["#DFF1F4","#1F7A8C","#0E4A55"],["#F8E3DC","#B5452B","#6E2414"],["#ECF2D6","#7A9A1E","#3F5410"],["#EFE6F7","#7B4FA0","#45286A"],["#F1E7DA","#8A6A45","#4E3A22"],["#E1EEFA","#2F80C8","#164A7A"],["#FDEFD9","#E08A1E","#8A4A06"],["#DDF1E7","#2E7D5B","#15513A"],["#DCE6F7","#1E4FA0","#0F2D63"],["#1F2A44","#C9A227","#FFD84D"]];
+const SYM=[
+ c=>`<path d="M-24 8 Q0 26 24 8 Z" ${c.s}/><path d="M0 8 L0 -24" ${c.s}/><path d="M2 -22 L18 4 L2 4 Z" ${c.f}/>`,
+ c=>`<path d="M0 -24 L20 -16 L18 6 Q12 20 0 26 Q-12 20 -18 6 L-20 -16 Z" ${c.s}/><path d="M0 -16 L0 18 M-11 0 L11 0" ${c.s}/>`,
+ c=>`<path d="M-4 24 Q-26 6 -10 -22 M4 24 Q26 6 10 -22" ${c.s}/><g ${c.f}><ellipse cx="-17" cy="12" rx="6" ry="3" transform="rotate(-40 -17 12)"/><ellipse cx="-20" cy="-2" rx="6" ry="3" transform="rotate(-80 -20 -2)"/><ellipse cx="-15" cy="-15" rx="6" ry="3" transform="rotate(-120 -15 -15)"/><ellipse cx="17" cy="12" rx="6" ry="3" transform="rotate(40 17 12)"/><ellipse cx="20" cy="-2" rx="6" ry="3" transform="rotate(80 20 -2)"/><ellipse cx="15" cy="-15" rx="6" ry="3" transform="rotate(120 15 -15)"/></g>`,
+ c=>`<path d="M18 -24 Q-18 -10 -12 20 Q8 4 18 -24 Z" ${c.s}/><path d="M14 -18 L-12 20 L-18 28" ${c.s}/>`,
+ c=>`<rect x="-22" y="-24" width="44" height="7" rx="1" ${c.f}/><path d="M-14 -16 L-14 16 M14 -16 L14 16 M-5 -14 L-5 14 M5 -14 L5 14" ${c.s}/><rect x="-24" y="17" width="48" height="7" rx="1" ${c.f}/>`,
+ c=>`<path d="M-18 6 Q-6 -20 22 -20 Q12 -12 20 -8 Q8 -4 16 2 Q2 4 -18 6 Z" ${c.s}/><path d="M-22 14 L16 14 Q22 14 22 19 L-22 19 Z" ${c.s}/>`,
+ c=>`<circle r="10" ${c.f}/><path d="M0 -16 L0 -26 M0 16 L0 26 M-16 0 L-26 0 M16 0 L26 0 M-11 -11 L-18 -18 M11 11 L18 18 M-11 11 L-18 18 M11 -11 L18 -18" ${c.s}/>`,
+ c=>`<path d="M-16 -14 L-12 -24 L-6 -16 Q0 -18 6 -16 L12 -24 L16 -14 Q20 0 14 16 Q0 26 -14 16 Q-20 0 -16 -14 Z" ${c.s}/><circle cx="-7" cy="-6" r="6" ${c.s}/><circle cx="7" cy="-6" r="6" ${c.s}/><circle cx="-7" cy="-6" r="2" ${c.f}/><circle cx="7" cy="-6" r="2" ${c.f}/>`,
+ c=>`<path d="M0 -26 L0 26 M-16 -22 L-16 -6 Q-16 2 -8 2 L8 2 Q16 2 16 -6 L16 -22" ${c.s}/><path d="M-20 -20 L-16 -28 L-12 -20 Z M-4 -24 L0 -32 L4 -24 Z M12 -20 L16 -28 L20 -20 Z" ${c.f}/>`,
+ c=>`<path d="M6 -28 L-14 4 L-2 4 L-8 28 L14 -6 L2 -6 L10 -28 Z" fill="#FFD84D" stroke="#FFD84D" stroke-width="1.5" stroke-linejoin="round"/>`];
+function badge(l,locked){
+  if(locked)return`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="44" fill="#F4F5F7" stroke="#C9CDD4" stroke-width="3" stroke-dasharray="6 5"/><rect x="-11" y="-3" width="22" height="18" rx="3" fill="#9AA1AD"/><path d="M-7 -3 V-10 A7 7 0 0 1 7 -10 V-3" fill="none" stroke="#9AA1AD" stroke-width="3.5"/></svg>`;
+  const [bg,ring,ink]=COL[l];const c={s:`fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`,f:`fill="${ink}"`};
+  return`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="45" fill="${bg}" stroke="${ring}" stroke-width="6"/><circle r="36" fill="none" stroke="${ring}" stroke-width="1.2" opacity=".55"/>${SYM[l](c)}</svg>`;
+}
+const shipBadge=col=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="45" fill="${col}"/><path d="M-26 8 Q0 28 26 8 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M0 8 L0 -26" stroke="#fff" stroke-width="3"/><path d="M2 -24 L20 4 L2 4 Z" fill="#FFD84D"/><path d="M-30 20 Q-20 15 -10 20 Q0 25 10 20 Q20 15 30 20" fill="none" stroke="#fff" stroke-width="2.4" opacity=".7"/></svg>`;
+const stars=s=>"✦".repeat(reussis(s).length);
+
+/* ---------- État ---------- */
+const KEY=LIVE?"mathfad-"+MODE:"mathfad-demo-v14";
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+let S=null;
+if(!LIVE){try{S=JSON.parse(ls.get(KEY))}catch(e){}if(!S||!S.students||S.v!==VERSION)S=seed()}
+else if(MODE==="eleve"){let c=null;try{c=JSON.parse(ls.get(KEY+"-cache"))}catch(e){}S={v:VERSION,students:c?[c]:[]}}
+else S={v:VERSION,students:[]};
+let CODE=MODE==="eleve"?ls.get("mathfad-code"):null,PW=MODE==="prof"?ss.get("mathfad-pw"):null;
+let newMsg="",loaded=false,loadErr="",preview=null;
+let view=MODE==="prof"?"prof":"eleve",curId=S.students[0]?S.students[0].id:null,profSel=null,filter="tous",showArch=false,big=false;
+big=ls.get("mathfad-big")==="1";
+document.documentElement.classList.toggle("big",big);
+const save=()=>{if(!LIVE)ls.set(KEY,JSON.stringify(S));else if(MODE==="eleve"&&S.students[0])ls.set(KEY+"-cache",JSON.stringify(S.students[0]))};
+const stu=id=>S.students.find(x=>x.id===id);
+const app=document.getElementById("app");
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function resume(s){if(s.statut==="pause"){const p=s.pauses.find(p=>!p.end);if(p)p.end=iso(new Date());s.statut="cours";setTimeout(()=>toast("Content de te revoir, "+s.prenom+" ! Ta série t'attendait 🔥"),50)}}
+function addAct(s,type,text){resume(s);s.activity.push({id:"a"+Date.now()+Math.random().toString(36).slice(2,6),date:iso(new Date()),type,text:text||null,reaction:null})}
+const teamsUrl=s=>{const m=TEAMS_MSG[Math.floor(Math.random()*TEAMS_MSG.length)].replace("{p}",s.prenom);return"https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(s.email)+"&message="+encodeURIComponent(m)};
+const profTeams="https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(PROF_EMAIL);
+const LAB={maths:"J'ai fait mes maths",coucou:"Coucou au prof",fier:"Je suis fier de moi",mot:"Mot de ton prof"};
+
+/* ---------- Vue élève ---------- */
+function renderEleve(){
+  const s=stu(curId),code=dispCode(s),cur=curCode(s),lv=levelOf(s,code),ser=series(s),wk=weekSet(s),R=reussis(s);
+  const nr=cur?nextRatio(s,cur):null;
+  const thisWeek=wk.has(wKey(today()));
+  const todayDone=s.activity.some(a=>a.type==="maths"&&new Date(a.date).toDateString()===new Date().toDateString());
+  const isSat=new Date().getDay()===6;
+  const rap=(thisWeek||s.statut!=="cours")?"":(isSat?"Dernière journée de la semaine ! Un petit coucou suffit pour garder ta série 🔥":RAPPELS[new Date().getDate()%RAPPELS.length]);
+  const serTxt=ser.state==="pause"?"En pause":"🔥 "+ser.n,serLab=ser.state==="gel"?"série gelée":ser.state==="pause"?"série":"sem. de suite";
+  const nExp=Object.keys(s.prog).length;
+  let h=`<header class="hero" style="background:${expCol(code)}"><div class="in">
+   <div class="brand"><div>Math<span>FAD</span><small>${cur?`Expédition ${nExp} · ${esc(short(cur))}`:"Entre deux expéditions"}</small></div><button class="iconbtn" data-a="big" aria-label="Changer la taille du texte">${big?"A−":"A+"}</button></div>
+   <div class="me"><div style="width:72px;height:72px;flex:none">${badge(lv)}</div><div><h1>${esc(s.prenom)} <span class="stars" title="${R.length} sigle(s) réussi(s)">${stars(s)}</span></h1><p>${esc(TITRES[lv][0])} · niveau ${lv+1}</p></div></div>
+   <div class="stats"><div class="stat"><b>${serTxt}</b><span>${serLab}</span></div><div class="stat"><b>⚡ ${eclairs(s)}</b><span>éclairs</span></div><div class="stat"><b>${wk.size}</b><span>sem. actives</span></div></div>
+  </div></header><main class="wrap">`;
+  const mot=s.mots.filter(m=>!m.vu).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+  if(mot)h+=`<section class="mot" aria-label="Un mot de ton prof"><div class="mot-h">✉️ Un mot de ton prof <span>${rel(mot.date)}</span></div><p>${esc(mot.text)}</p><div class="mot-b"><button class="okbtn" data-a="pouce" data-m="${esc(mot.id)}">👍</button><a class="teamsbtn" href="${esc(profTeams)}">Répondre à ton prof sur Teams</a></div></section>`;
+  if(s.statut==="pause")h+=`<div class="info">Ton parcours est en pause. Tout t'attend : ton titre, tes trophées et ta série 🔥 sont gelés. Reviens quand tu veux.</div>`;
+  if(s.statut==="attente")h+=`<div class="info">🏆 Tu as conquis l'Olympe de ${esc(short(code))} ! Ta prochaine expédition commencera dès que tu recevras ton matériel.</div>`;
+  if(rap)h+=`<div class="rappel" role="status">${esc(rap)}</div>`;
+  h+=`<section class="card" aria-label="Noter ma semaine"><button class="big-btn" data-a="maths">J'ai fait mes maths ✅</button>
+   ${todayDone?`<div class="done-today">Noté pour aujourd'hui. Bravo !</div>`:""}
+   <div class="two"><button class="sec-btn" data-a="coucou">👋 Coucou au prof</button><button class="sec-btn" data-a="fier">⭐ Je suis fier de moi</button></div></section>`;
+  h+=`<section class="card"><h2>Ta montée vers l'Olympe${cur?" de "+esc(short(cur)):""}</h2>`;
+  if(lv===9)h+=`<p class="sub">Tu règnes sur l'Olympe de ${esc(short(code))} !</p>`;
+  else if(lv===8)h+=`<p class="sub">Zeus t'attend au sommet : il se débloque quand tu réussis ton examen.</p>`;
+  else h+=`<p class="sub">Encore quelques étapes avant ${esc(TITRES[lv+1][0])}</p><div class="bar" aria-label="Progression vers le prochain titre"><i style="width:${Math.max(4,Math.round((nr||0)*100))}%;background:${expCol(code)}"></i></div>`;
+  h+=`<ul class="climb" style="margin-top:12px;--exp:${expCol(code)}">`;
+  for(let i=TITRES.length-1;i>=0;i--){const got=i<=lv,c0=i===lv;h+=`<li class="${got?"got":""} ${c0?"cur":""}"><button class="bd" data-a="badge" data-l="${i}" aria-label="${esc(TITRES[i][0])}">${badge(i,!got)}</button><div><div class="nm" style="${got?"":"color:var(--muted)"}">${esc(TITRES[i][0])}${c0?`<span class="here">Tu es ici</span>`:""}</div><div class="lv">Niveau ${i+1}${got?"":i===9?" · à l'examen":" · à débloquer"}</div></div></li>`}
+  h+=`</ul></section>`;
+  if(R.length)h+=`<section class="card"><h2>Ton Panthéon</h2><p class="sub">Chaque Olympe conquis reste à toi pour toujours</p><div class="panth">${R.map(c=>`<div class="pz-card" style="border-color:${expCol(c)}"><div style="width:56px;height:56px">${badge(9)}</div><b>Zeus de ${esc(short(c))}</b><small>${esc(COURSES[c]?COURSES[c].titre:"")}</small><small>${fmtY(s.prog[c].end)}</small></div>`).join("")}</div></section>`;
+  h+=`<section class="card"><h2>Ta ligne du temps</h2><p class="sub">Depuis le ${fmt(s.start)}, une case par semaine</p><div class="weeks">`;
+  weekWalk(s,(on,pz,w)=>{const now=wKey(w)===wKey(today());h+=`<span class="wk ${on?"on":pz?"pz":""} ${now?"now":""}" title="Semaine du ${fmt(w)}${on?", active":pz?", en pause":""}"></span>`});
+  h+=`</div><div class="legend"><span>Semaine active</span><span class="off">Pas encore</span>${(s.pauses||[]).length?`<span class="pzl">En pause</span>`:""}</div></section>`;
+  h+=parcoursHtml(s);
+  h+=`<section class="card"><h2>Tes trophées</h2><div class="troph">${trophies(s).map(([e,t,ok])=>`<div class="tr ${ok?"":"off"}"><span class="e" aria-hidden="true">${e}</span>${esc(t)}</div>`).join("")}</div></section>`;
+  const acts=s.activity.map(a=>Object.assign({},a)).concat(s.mots.map(m=>({id:m.id,date:m.date,type:"mot",text:m.text}))).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
+  h+=`<section class="card"><h2>Ton activité</h2><ul class="feed">${acts.map(a=>`<li class="${a.type==="mot"?"fmot":""}"><div><div><b>${esc(LAB[a.type]||a.type)}</b>${a.text?` · ${esc(a.text)}`:""}</div>${a.reaction?`<span class="react">Ton prof : ${esc(a.reaction)}</span>`:""}</div><span class="when">${rel(a.date)}</span></li>`).join("")||`<li class="empty">Rien encore. Ton premier coucou t'attend !</li>`}</ul></section>`;
+  h+=`<section class="card"><h2>Fiches</h2><div class="fiches">${cur&&COURSES[cur]&&COURSES[cur].annexe?`<button data-a="fiche" data-f="annexe">📄 Annexe : propriétés des fonctions</button>`:""}<button data-a="fiche" data-f="aide">📝 Aide-mémoire : les règles</button></div></section>`;
+  h+=`<section class="card"><h2>Ton appli</h2><div class="fiches"><button data-a="install">📲 Installer MathFAD sur ton cell</button></div></section>`;
+  h+=`<p class="foot">MathFAD ${VERSION} · Conçu par Claude Leclerc${MODE==="eleve"&&!preview?` · <button class="lnk" data-a="changeCode">Changer de code</button>`:""}</p></main>`;
+  app.innerHTML=(preview?`<div class="pvbar"><span>Aperçu de l'appli de ${esc(s.prenom)}</span><button data-a="finPreview">‹ Retour au dossier</button></div>`:"")+netBar()+h;
+  celebrateIfNeeded(s);
+}
+function parcoursHtml(s){
+  const cur=curCode(s);
+  let h=`<section class="card"><h2>Ton parcours</h2>`;
+  h+=`<div class="sigrow">${s.sigles.filter(x=>x.etat!=="afaire"||true).map(x=>`<span class="sig ${x.etat}" style="${x.etat!=="afaire"?`border-color:${expCol(x.code)}`:""}">${esc(short(x.code))} <small>${x.etat==="reussi"?"Réussi 🏆":x.etat==="cours"?"En cours":"À venir"}</small></span>`).join("")}</div>`;
+  if(!cur){h+=`<p class="sub" style="margin-top:10px">Ta prochaine expédition s'affichera ici quand ton prof l'activera.</p></section>`;return h}
+  const c=COURSES[cur],p=s.prog[cur];
+  if(!c||!p){h+=`<p class="sub" style="margin-top:10px">${esc(cur)} : la feuille de route interactive sera ajoutée bientôt.</p></section>`;return h}
+  const done=Object.keys(p.steps).length;
+  h+=`<p class="sub" style="margin-top:10px">${esc(cur)} ${esc(c.titre)} · ${done} étapes faites</p>`;
+  h+=`<div class="jal"><div><div class="t">J'ai reçu mon matériel</div></div>${p.materiel?`<span class="pill ok">Fait ✅ ⚡2</span>`:`<button class="smallbtn" data-a="materiel">C'est fait</button>`}</div>`;
+  if(!reussis(s).length){const hasC=s.activity.some(a=>a.type==="coucou");h+=`<div class="jal"><div><div class="t">Premier coucou à mon prof</div></div>${hasC?`<span class="pill ok">Fait ✅ ⚡5</span>`:`<button class="smallbtn" data-a="coucou">Envoyer</button>`}</div>`}
+  c.chapitres.forEach(ch=>{
+    const st=c.steps.filter(x=>x.ch===ch.n),cd=st.filter(x=>p.steps[x.id]).length;
+    const open=cd>0&&cd<st.length||(ch.n===1&&cd===0)||(cd===st.length&&c.jalons.some(j=>j.ch===ch.n&&!valid(s,cur,j.id)));
+    h+=`<details class="ch" ${open?"open":""}><summary><div class="chrow"><span>Chapitre ${ch.n} · ${esc(ch.titre)}</span><small>${cd}/${st.length}</small></div><div class="bar"><i style="width:${Math.round(cd/st.length*100)}%;background:${expCol(cur)}"></i></div></summary><div class="secs">`;
+    ch.sections.forEach(se=>{
+      h+=`<div class="sec"><h3>${esc(se.id)} ${esc(se.t)}</h3>`;
+      se.s.forEach(([k,txt])=>{const sid=se.id+"-"+k,ck=!!p.steps[sid];h+=`<div class="step"><input type="checkbox" id="c${esc(sid)}" data-a="step" data-s="${esc(sid)}" ${ck?"checked":""}><label for="c${esc(sid)}"><b>${KLAB[k]}</b> <span>${esc(txt)}</span></label></div>`});
+      if(se.v.length)h+=`<div class="vids">${se.v.map(([id,t])=>`<a class="vid" href="https://www.youtube.com/watch?v=${esc(id)}">▶ Vidéo : ${esc(t)}</a>`).join("")}</div>`;
+      h+=`</div>`;
+    });
+    c.jalons.filter(j=>j.ch===ch.n).forEach(j=>h+=jalonHtml(s,cur,j));
+    h+=`</div></details>`;
+  });
+  h+=`<h3 style="margin:16px 0 0;font-size:.95rem">Vers l'examen</h3>`;
+  c.jalons.filter(j=>j.ch===99).forEach(j=>h+=jalonHtml(s,cur,j));
+  return h+`</section>`;
+}
+function jalonHtml(s,code,j){
+  const st=s.prog[code].jalons[j.id];let r;
+  if(st&&st.status==="valide")r=`<span class="pill ok">${j.id==="exam"?"Réussi 🏆":"Validé ✅"} ⚡${j.ecl}</span>`;
+  else if(st&&st.status==="envoye")r=`<span class="pill wait">Envoyé, en attente de ton prof</span>`;
+  else r=`<button class="smallbtn" data-a="send" data-j="${j.id}">${j.id==="exam"?"J'ai passé mon examen":j.id==="pret"?"C'est fait":"Je l'ai envoyé sur Teams"}</button>`;
+  return`<div class="jal"><div><div class="t">${esc(j.t)}</div><div class="d">${esc(j.d)}</div></div>${r}</div>`;
+}
+function celebrateIfNeeded(s){
+  if(preview||document.querySelector(".celebrate"))return;
+  const code=dispCode(s);if(!s.prog[code])return;const again=()=>celebrateIfNeeded(s);
+  if(!s.seen.exp.includes(code)){s.seen.exp.push(code);s.seen.lv[code]=s.seen.lv[code]||0;s.seen.valid[code]=s.seen.valid[code]||[];seenSave(s);
+    if(reussis(s).length)return celebrate(shipBadge(expCol(code)),"Nouvelle expédition !",`Ton navire repart vers l'Olympe de ${short(code)} : ${COURSES[code]?COURSES[code].titre:""}.`,`Ton Panthéon garde tes conquêtes ${stars(s)}`,again);}
+  const lv=levelOf(s,code),sl=s.seen.lv[code]||0,sv=s.seen.valid[code]||(s.seen.valid[code]=[]);
+  const examNew=valid(s,code,"exam")&&!sv.includes("exam");
+  const top=examNew?Math.min(lv,8):lv;
+  if(top>sl){const n=sl+1;s.seen.lv[code]=n;seenSave(s);return celebrate(badge(n),"Bravo !",`Tu deviens ${TITRES[n][0]}, niveau ${n+1}.`,top>n?"Encore un titre à découvrir…":"",again)}
+  const c=COURSES[code];const nv=c&&c.jalons.find(j=>valid(s,code,j.id)&&!sv.includes(j.id)&&j.id!=="exam");
+  if(nv){sv.push(nv.id);seenSave(s);return celebrate(`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="45" fill="#1F7A4D"/><path d="M-20 0 L-6 14 L22 -14" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,"Validé par ton prof !",`${nv.t} · ⚡${nv.ecl}`,"",again)}
+  if(examNew){sv.push("exam");s.seen.lv[code]=9;seenSave(s);return celebrate(badge(9),"Eurêka !",`Tu as conquis l'Olympe de ${short(code)}. Tu es Zeus ! ⚡50`,"Ton Zeus entre dans ton Panthéon, pour toujours.",again)}
+}
+function celebrate(svg,title,txt,more,after){
+  const d=document.createElement("div");d.className="sheet celebrate";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="box">${svg}<h2></h2><p></p><p class="more"></p><button class="big-btn" style="margin-top:14px">Continuer</button></div>`;
+  d.querySelector("h2").textContent=title;d.querySelector("p").textContent=txt;d.querySelector(".more").textContent=more||"";
+  d.querySelector("button").onclick=()=>{d.remove();after&&after()};document.body.appendChild(d);d.querySelector("button").focus();
+}
+function sheet(inner,onOk,okLabel){
+  const d=document.createElement("div");d.className="sheet";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="box">${inner}<div class="row"><button class="ghost" data-x="no">Annuler</button><button class="big-btn" style="font-size:1rem;min-height:48px;padding:12px" data-x="ok">${okLabel||"Envoyer"}</button></div></div>`;
+  d.addEventListener("click",e=>{if(e.target===d||e.target.dataset.x==="no")d.remove();if(e.target.dataset.x==="ok"){onOk(d);d.remove()}});
+  document.body.appendChild(d);const f=d.querySelector("textarea,button");f&&f.focus();return d;
+}
+
+/* ---------- Vue prof ---------- */
+function renderProf(){profSel?renderDossier(stu(profSel)):renderListe()}
+function renderListe(){
+  const act=S.students.filter(s=>!s.archived);
+  const nPend=act.reduce((n,s)=>n+pendingOf(s).length,0);
+  const actWeek=act.filter(s=>weekSet(s).has(wKey(today())));
+  const quiet=act.filter(needsWord);
+  const kp=(f,n,t)=>`<button class="kpi ${filter===f?"on":""}" data-a="filter" data-f="${f}" aria-pressed="${filter===f}"><b>${n}</b><span>${t}</span></button>`;
+  let h=`<main class="wide"><div class="phead"><div><h1>Math<span style="color:var(--gold)">FAD</span> · vue prof</h1><p>${new Date().toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"})}</p></div>${LIVE?`<button class="smallbtn" data-a="rafraichir">↻ Actualiser</button>`:""}</div>
+  <div class="kpis">${kp("tous",act.length,"élèves au dossier")}${kp("semaine",actWeek.length,"actifs cette semaine")}${kp("valider",nPend,"à valider")}${kp("mot",quiet.length,"auraient besoin d'un petit mot")}</div>`;
+  let list=showArch?S.students.slice():act;
+  const titles={tous:"Tes élèves",semaine:"Actifs cette semaine",valider:"Ont quelque chose à valider",mot:"Auraient besoin d'un petit mot"};
+  if(filter==="semaine")list=actWeek;else if(filter==="valider")list=act.filter(s=>pendingOf(s).length);else if(filter==="mot")list=quiet;
+  list=list.slice().sort((a,b)=>a.prenom.localeCompare(b.prenom,"fr"));
+  h+=`<section class="card"><div class="lhead"><h2>${titles[filter]}</h2>${filter!=="tous"?`<button class="lnk" data-a="filter" data-f="tous">Voir tous</button>`:""}</div>
+  <ul class="names">${list.map(s=>{const l=lastActive(s),d=l?daysAgo(l):null,pend=pendingOf(s).length,cc=curCode(s);
+    const tags=[cc?`<span class="tag" style="background:${expCol(cc)};color:#fff">${esc(short(cc))}</span>`:"",pend?`<span class="tag dot">${pend} à valider</span>`:"",s.statut==="pause"?`<span class="tag">En pause</span>`:"",s.statut==="attente"?`<span class="tag">En attente</span>`:"",s.archived?`<span class="tag">Archivé</span>`:"",(s.statut==="cours"&&!s.archived&&(d===null||d>=7))?`<span class="tag warn">${d===null?"jamais":d+" j"}</span>`:""].join("");
+    return`<li><button class="nm" data-a="ouvrir" data-s="${s.id}"><span class="mini">${badge(levelNow(s))}</span><span class="pn">${esc(s.prenom)} <span class="stars sm">${stars(s)}</span></span><span class="tags">${tags}</span><span class="chev" aria-hidden="true">›</span></button></li>`}).join("")||`<li class="empty">Personne dans cette liste.</li>`}</ul>
+  <label class="chk"><input type="checkbox" data-a="showarch" ${showArch?"checked":""}> Voir aussi les élèves archivés</label></section>`;
+  h+=`<section class="card"><h2>Inscrire un élève</h2><p class="sub">L'appli génère son code, tu le lui envoies par Teams</p><form class="form" id="inscr"><label>Prénom<input name="p" required autocomplete="off"></label><label>Adresse scolaire (Teams)<input name="e" type="email" required autocomplete="off"></label><fieldset class="sigs"><legend>Sigles (le premier coché commence)</legend>${SIGLES.map((c,i)=>`<label><input type="checkbox" name="g" value="${c}" ${i===0?"checked":""}> ${c}</label>`).join("")}</fieldset><button class="okbtn" style="min-height:44px">Inscrire</button></form><p id="newcode" class="sub" style="margin-top:10px">${newMsg}</p></section>`;
+  h+=`<section class="card"><h2>Le lien à donner aux élèves</h2><p class="sub">Ils l'ouvrent sur leur cell, entrent leur code, puis l'installent sur leur écran d'accueil</p><div class="linkrow"><span class="code">${esc(APP_URL)}</span><button class="smallbtn" data-a="copyLink">Copier</button><button class="smallbtn" data-a="install">📲 Comment installer</button></div></section>`;
+  h+=`<p class="foot">${LIVE?"":"Démonstration : les adresses Teams sont fictives. "}MathFAD ${VERSION} · Conçu par Claude Leclerc${MODE==="prof"?` · <button class="lnk" data-a="logout">Se déconnecter</button>`:""}</p></main>`;
+  app.innerHTML=netBar()+h;
+}
+function renderDossier(s){
+  const code=dispCode(s),cur=curCode(s),lv=levelOf(s,code),ser=series(s),wk=weekSet(s),l=lastActive(s),pend=pendingOf(s),R=reussis(s);
+  let h=`<main class="wide"><button class="back" data-a="retour">‹ Tous les élèves</button>
+  <div class="dhead"><div style="width:68px;height:68px;flex:none">${badge(lv)}</div><div style="flex:1"><h1>${esc(s.prenom)} <span class="stars" style="color:var(--gold)">${stars(s)}</span></h1><p>${esc(TITRES[lv][0])} · niveau ${lv+1}${cur?" · "+esc(short(cur)):""} · code <span class="code">${esc(s.code)}</span></p></div><a class="teamsbtn" href="${esc(teamsUrl(s))}">Écrire sur Teams ↗</a></div>
+  <div class="kpis"><div class="kpi"><b>${wk.size}</b><span>semaines actives</span></div><div class="kpi"><b>${ser.state==="pause"?"En pause":"🔥 "+ser.n}</b><span>${ser.state==="gel"?"série gelée":"série"}</span></div><div class="kpi"><b>⚡ ${eclairs(s)}</b><span>éclairs</span></div><div class="kpi"><b>${l?rel(l):"aucune"}</b><span>dernière activité</span></div></div>
+  <div class="pgrid">`;
+  h+=`<section class="card"><h2>Un petit mot pour ${esc(s.prenom)}</h2><p class="sub">Il le verra en haut de son appli, avec un bouton 👍 ou « Répondre sur Teams »</p><textarea id="motTxt" class="ta" placeholder="Ex. Belle semaine ! Le chapitre 2 avance bien." aria-label="Petit mot"></textarea><div style="text-align:right;margin-top:8px"><button class="okbtn" data-a="envoyerMot" data-s="${s.id}">Envoyer le mot</button></div>
+  ${s.mots.length?`<ul class="feed" style="margin-top:8px">${s.mots.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(m=>`<li><div>${esc(m.text)}</div><span class="when">${rel(m.date)} · ${m.vu?"Vu 👍":"Pas encore vu"}</span></li>`).join("")}</ul>`:""}</section>`;
+  h+=`<section class="card"><h2>À valider</h2>${pend.length?pend.map(j=>`<div class="item"><div><div class="who">${esc(j.t)}</div><div class="what">envoyé ${rel(s.prog[code].jalons[j.id].sent)}</div></div><button class="okbtn" data-a="valider" data-s="${s.id}" data-j="${j.id}">${j.id==="exam"?"Réussi":"Valider"}</button></div>`).join(""):`<p class="empty">Rien en attente.</p>`}</section>`;
+  h+=`</div><div class="pgrid">`;
+  h+=`<section class="card"><h2>Sigles</h2>${s.sigles.map((x,i)=>`<div class="item"><div><div class="who"><span class="dotc" style="background:${expCol(x.code)}"></span>${esc(x.code)}</div><div class="what">${x.etat==="reussi"?"Réussi 🏆 le "+fmtY(s.prog[x.code].end):x.etat==="cours"?"En cours":s.prog[x.code]?"Commencé, en attente":"À faire"}</div></div>${x.etat==="afaire"?`<span class="acts"><button class="smallbtn" data-a="activer" data-s="${s.id}" data-i="${i}">Mettre en cours</button>${s.prog[x.code]?"":`<button class="lnk" data-a="retireSigle" data-s="${s.id}" data-i="${i}" aria-label="Retirer ${esc(x.code)}">Retirer</button>`}</span>`:""}</div>`).join("")}
+   ${SIGLES.some(c=>!s.sigles.find(x=>x.code===c))?`<div class="addsig"><select id="addSig" aria-label="Sigle à ajouter"><option value="">Ajouter un sigle…</option>${SIGLES.filter(c=>!s.sigles.find(x=>x.code===c)).map(c=>`<option value="${c}">${esc(c)} · ${esc(COURSES[c].titre)}</option>`).join("")}</select><button class="smallbtn" data-a="ajoutSigle" data-s="${s.id}">Ajouter</button></div>`:""}
+   <h3 class="h3">Statut</h3><div class="seg2">${[["cours","En cours"],["attente","En attente du prochain sigle"],["pause","En pause"]].map(([k,t])=>`<button class="${s.statut===k?"on":""}" data-a="statut" data-s="${s.id}" data-k="${k}">${t}</button>`).join("")}</div>
+   <p class="sub" style="margin-top:8px">En pause : aucune alerte, série gelée. Tout est conservé.</p>
+   <div class="acts" style="margin-top:10px"><button class="smallbtn" data-a="noter" data-s="${s.id}">Noter une activité pour ${esc(s.prenom)}</button><button class="smallbtn" data-a="arch" data-s="${s.id}">${s.archived?"Réactiver":"Archiver"}</button><button class="smallbtn" data-a="voir" data-s="${s.id}">Voir son appli</button></div></section>`;
+  h+=`<section class="card"><h2>Où il en est</h2><p class="sub">${esc(cur||"Aucun sigle en cours")} · ${esc(where(s))}</p>`;
+  if(cur&&COURSES[cur]&&s.prog[cur]){const c=COURSES[cur],p=s.prog[cur];c.chapitres.forEach(ch=>{const st=c.steps.filter(x=>x.ch===ch.n),cd=st.filter(x=>p.steps[x.id]).length;h+=`<div style="margin-top:10px"><div class="chrow"><span>Ch. ${ch.n} · ${esc(ch.titre)}</span><small>${cd}/${st.length}</small></div><div class="bar"><i style="width:${Math.round(cd/st.length*100)}%;background:${expCol(cur)}"></i></div></div>`})}
+  if(R.length)h+=`<h3 class="h3">Panthéon</h3><div class="panth">${R.map(c=>`<div class="pz-card" style="border-color:${expCol(c)}"><div style="width:44px;height:44px">${badge(9)}</div><b>${esc(short(c))}</b><small>${fmtY(s.prog[c].end)}</small></div>`).join("")}</div>`;
+  h+=`<h3 class="h3">Ligne du temps</h3><div class="weeks">`;weekWalk(s,(on,pz,w)=>{h+=`<span class="wk ${on?"on":pz?"pz":""}" title="Semaine du ${fmt(w)}"></span>`});h+=`</div></section></div>`;
+  const acts=s.activity.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+  h+=`<section class="card"><h2>Activité</h2><p class="sub">Une réaction en un toucher, ${esc(s.prenom)} la verra dans son appli</p>${acts.map(a=>`<div class="item"><div style="flex:1"><div><b>${esc(LAB[a.type]||a.type)}</b> <span class="what">${rel(a.date)}</span></div>${a.text?`<div>${esc(a.text)}</div>`:""}${a.reaction?`<span class="react">${esc(a.reaction)}</span>`:`<details class="rx"><summary>Réagir</summary><div class="chips">${REACTIONS.map((r,i)=>`<button data-a="react" data-s="${s.id}" data-id="${esc(a.id)}" data-r="${i}">${esc(r)}</button>`).join("")}</div></details>`}</div></div>`).join("")||`<p class="empty">Aucune activité pour l'instant.</p>`}</section>`;
+  h+=`<p class="foot">MathFAD ${VERSION} · Conçu par Claude Leclerc</p></main>`;
+  app.innerHTML=netBar()+h;
+}
+
+/* ---------- Événements ---------- */
+function render(){
+  document.querySelector(".demo").style.display=LIVE?"none":"";
+  if(LIVE){
+    if(MODE==="eleve"&&!CODE)return codeScreen();
+    if(MODE==="prof"&&!PW)return loginScreen();
+    if(!loaded&&!(MODE==="eleve"&&S.students.length))return loadingScreen();
+    if(view==="eleve"){if(!stu(curId)){view=MODE==="prof"?"prof":"eleve";if(MODE==="eleve")return loadingScreen()}}
+    view==="eleve"?renderEleve():renderProf();return;
+  }
+  document.getElementById("vEleve").classList.toggle("on",view==="eleve");document.getElementById("vProf").classList.toggle("on",view==="prof");document.getElementById("pickWrap").style.display=view==="eleve"?"":"none";
+  const pk=document.getElementById("pick");pk.innerHTML=S.students.filter(s=>!s.archived).map(s=>`<option value="${s.id}" ${s.id===curId?"selected":""}>${esc(s.prenom)}</option>`).join("");
+  view==="eleve"?renderEleve():renderProf();}
+const top0=()=>scrollTo(0,0);
+document.getElementById("vEleve").onclick=()=>{view="eleve";render();top0()};
+document.getElementById("vProf").onclick=()=>{view="prof";render();top0()};
+document.getElementById("pick").onchange=e=>{curId=e.target.value;render();top0()};
+document.getElementById("reset").onclick=()=>{S=seed();curId=S.students[0].id;profSel=null;filter="tous";save();render();toast("Démo réinitialisée")};
+function finishSigle(s,code){const x=s.sigles.find(x=>x.code===code);if(!x)return;x.etat="reussi";s.prog[code].end=iso(new Date());s.statut="attente"}
+function startSigle(s,i){
+  const cur=s.sigles.find(x=>x.etat==="cours");if(cur)cur.etat="afaire";
+  const x=s.sigles[i];x.etat="cours";if(!s.prog[x.code])s.prog[x.code]=newProg(iso(new Date()));
+  const p=s.pauses.find(p=>!p.end);if(p)p.end=iso(new Date());s.statut="cours";
+}
+app.addEventListener("click",e=>{
+  const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a;
+  if(a==="install"){installPage();return}
+  if(view==="eleve"){
+    const s=stu(curId);if(!s)return;const cur=curCode(s),p=cur&&s.prog[cur];
+    if(preview&&!["badge","big","fiche","install","finPreview"].includes(a)){toast("Aperçu seulement : c'est "+s.prenom+" qui touche ces boutons");return}
+    if(a==="finPreview"){curId=null;view="prof";profSel=preview;preview=null;render();top0();return}
+    if(a==="install"){installPage();return}
+    if(a==="changeCode"){if(confirm("Changer de code ? Tu devras entrer ton code à nouveau.")){logout()}return}
+    if(a==="maths"){addAct(s,"maths");op({t:"act",type:"maths"});save();render();toast("Noté ! Ta semaine compte 💪")}
+    else if(a==="coucou"){sheet(`<h2>👋 Coucou au prof</h2><p class="sub">Un petit mot si tu veux, sinon envoie simplement le coucou.</p><textarea placeholder="Ex. Grosse semaine au travail, je reprends lundi" aria-label="Message facultatif"></textarea>`,d=>{const tx=d.querySelector("textarea").value.trim();addAct(s,"coucou",tx);op({t:"act",type:"coucou",text:tx});save();render();toast("Coucou envoyé à ton prof !")})}
+    else if(a==="fier"){let pick=null;const d=sheet(`<h2>⭐ Je suis fier de moi</h2><p class="sub">Qu'est-ce que tu veux souligner ?</p><div class="choice">${FIER.map((f,i)=>`<button type="button" data-i="${i}">${esc(f)}</button>`).join("")}</div><textarea placeholder="Précise si tu veux (ex. 12 pages !)" aria-label="Précision facultative"></textarea>`,d=>{const txt=[pick,d.querySelector("textarea").value.trim()].filter(Boolean).join(" · ");addAct(s,"fier",txt||"Fierté");op({t:"act",type:"fier",text:txt||"Fierté"});save();render();toast("Bravo ! ⚡ en plus")});
+      d.querySelector(".choice").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;d.querySelectorAll(".choice button").forEach(x=>x.classList.remove("on"));b.classList.add("on");pick=FIER[+b.dataset.i]})}
+    else if(a==="materiel"&&p){resume(s);p.materiel=iso(new Date());op({t:"materiel"});save();render();toast("Bienvenue dans ton expédition ! ⚡2")}
+    else if(a==="send"&&p){resume(s);p.jalons[t.dataset.j]={status:"envoye",sent:iso(new Date()),valid:null};op({t:"envoi",id:t.dataset.j});save();render();toast("Noté ! Ton prof va le valider")}
+    else if(a==="pouce"){const m=s.mots.find(x=>x.id===t.dataset.m);if(m){m.vu=true;op({t:"pouce",id:m.id});save();render();toast("Ton prof verra ton 👍")}}
+    else if(a==="badge"){const l=+t.dataset.l;toast(l<=levelNow(s)?TITRES[l][0]+" : débloqué !":l===9?"Zeus : il t'attend à la réussite de ton examen":TITRES[l][0]+" : encore quelques étapes")}
+    else if(a==="big"){big=!big;document.documentElement.classList.toggle("big",big);ls.set("mathfad-big",big?"1":"0");render()}
+    else if(a==="fiche")fiche(t.dataset.f);
+  }else{
+    const s=t.dataset.s&&stu(t.dataset.s);
+    if(a==="filter"){filter=t.dataset.f;render()}
+    else if(a==="ouvrir"){profSel=s.id;render();top0()}
+    else if(a==="retour"){profSel=null;render();top0()}
+    else if(a==="valider"){const code=curCode(s)||dispCode(s),j=s.prog[code].jalons[t.dataset.j];j.status="valide";j.valid=iso(new Date());if(t.dataset.j==="exam")finishSigle(s,code);op({t:"valider",eleve:s.id,j:t.dataset.j});save();render();toast("Validé pour "+s.prenom+" ✅")}
+    else if(a==="react"){const it=s.activity.find(x=>x.id===t.dataset.id);if(it){it.reaction=REACTIONS[+t.dataset.r];op({t:"reagir",eleve:s.id,id:it.id,r:it.reaction});save();render();toast("Réaction envoyée à "+s.prenom)}}
+    else if(a==="envoyerMot"){const v=document.getElementById("motTxt").value.trim();if(!v){toast("Écris ton mot d'abord");return}s.mots.push({id:"m"+Date.now(),date:iso(new Date()),text:v,vu:false});op({t:"mot",eleve:s.id,text:v});save();render();toast("Mot envoyé à "+s.prenom+" ✉️")}
+    else if(a==="statut"){const k=t.dataset.k;if(k===s.statut)return;
+      if(k==="pause")s.pauses.push({start:iso(new Date()),end:null});else{const p=s.pauses.find(p=>!p.end);if(p)p.end=iso(new Date())}
+      s.statut=k;op({t:"statut",eleve:s.id,k});save();render();toast(s.prenom+" : "+(k==="pause"?"en pause, série gelée":k==="attente"?"en attente du prochain sigle":"en cours"))}
+    else if(a==="activer"){startSigle(s,+t.dataset.i);op({t:"activer",eleve:s.id,code:s.sigles[+t.dataset.i].code});save();render();toast(short(s.sigles[+t.dataset.i].code)+" : nouvelle expédition lancée ⛵")}
+    else if(a==="voir"){curId=s.id;view="eleve";if(LIVE)preview=s.id;render();top0()}
+    else if(a==="ajoutSigle"){const v=document.getElementById("addSig").value;if(!v)return;s.sigles.push({code:v,etat:"afaire"});op({t:"sigles",eleve:s.id,sigles:s.sigles});save();render();toast(short(v)+" ajouté pour "+s.prenom)}
+    else if(a==="retireSigle"){const i=+t.dataset.i,x=s.sigles[i];if(!x||x.etat!=="afaire"||s.prog[x.code])return;s.sigles.splice(i,1);op({t:"sigles",eleve:s.id,sigles:s.sigles});save();render();toast(short(x.code)+" retiré")}
+    else if(a==="rafraichir"){load(true)}
+    else if(a==="copyLink"){copy(APP_URL);toast("Lien copié")}
+    else if(a==="install"){installPage()}
+    else if(a==="logout"){logout()}
+    else if(a==="noter"){resume(s);s.activity.push({id:"n"+Date.now(),date:iso(new Date()),type:"maths",text:"Noté par ton prof",reaction:null});op({t:"noter",eleve:s.id});save();render();toast("Activité notée pour "+s.prenom)}
+    else if(a==="arch"){s.archived=!s.archived;op({t:"archiver",eleve:s.id,on:s.archived});if(s.archived&&curId===s.id){const o=S.students.find(x=>!x.archived);if(o)curId=o.id}save();render()}
+    else if(a==="showarch"){showArch=t.checked;render()}
+  }
+});
+app.addEventListener("change",e=>{
+  const t=e.target;if(t.dataset&&t.dataset.a==="step"){const s=stu(curId);if(!s)return;const cur=curCode(s),p=cur&&s.prog[cur];if(!p)return;
+    if(preview){t.checked=!t.checked;toast("Aperçu seulement");return}
+    if(t.checked){resume(s);p.steps[t.dataset.s]=iso(new Date())}else delete p.steps[t.dataset.s];op({t:"etape",id:t.dataset.s,on:t.checked});save();render();if(t.checked)toast("Étape faite ! ⚡1")}
+});
+app.addEventListener("submit",e=>{
+  if(e.target.id!=="inscr")return;e.preventDefault();const f=e.target;const p=f.p.value.trim(),em=f.e.value.trim();
+  const sig=[...f.querySelectorAll("input[name=g]:checked")].map(x=>x.value);
+  if(!p||!em||!sig.length){toast("Prénom, adresse et au moins un sigle");return}
+  const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="";do{code="";for(let i=0;i<6;i++)code+=A[Math.floor(Math.random()*A.length)]}while(S.students.some(x=>x.code===code));
+  const s=blank({id:"s"+Date.now(),prenom:p,email:em,code,start:iso(new Date()),sigles:sig.map((c,i)=>({code:c,etat:i===0?"cours":"afaire"}))});
+  s.prog[sig[0]]=newProg(iso(new Date()));s.seen.exp.push(sig[0]);
+  S.students.push(s);op({t:"inscrire",eleve:s});save();render();
+  const msg="Salut "+p+" ! Voici ton appli MathFAD : "+APP_URL+" Ton code : "+code+" (garde-le, il est juste à toi).";
+  newMsg=`${esc(p)} est inscrit. Son code : <span class="code">${esc(code)}</span><br><a class="teamsbtn" style="margin-top:8px;display:inline-block" href="${esc("https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(em)+"&message="+encodeURIComponent(msg))}">Lui envoyer le lien et son code sur Teams ↗</a>`;document.getElementById("newcode").innerHTML=newMsg;
+});
+function fiche(f){
+  const d=document.createElement("div");d.className="sheet";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  const annexe=[["Domaine","Intervalle de tous les x par lesquels passe la fonction, de gauche à droite.","[-8, 9]"],["Image (codomaine)","Intervalle de tous les y par lesquels passe la fonction, de bas en haut.","[-2, 3]"],["Croissance","La fonction monte en se déplaçant de gauche à droite (intervalle en x).","[0, 2]"],["Décroissance","La fonction descend en se déplaçant de gauche à droite (intervalle en x).","[-8, 0] U [4, 9]"],["Constance","La fonction ne varie pas (intervalle en x).","[2, 4]"],["Minimum","Le point le plus bas (sur l'axe des y).","{-2}"],["Maximum","Le point le plus haut (sur l'axe des y).","{3}"],["Ordonnée à l'origine","Où la fonction croise l'axe des y (valeur de y quand x vaut 0).","{-1} ou (0, -1)"],["Zéro (abscisse à l'origine)","Où la fonction croise l'axe des x (valeur de x quand y vaut 0).","{-4, 1, 5}"],["Positive","La fonction est au-dessus de l'axe des x (intervalle en x).","[-8, -4] U [1, 5]"],["Négative","La fonction est en dessous de l'axe des x (intervalle en x).","[-4, 1] U [5, 9]"]];
+  const body=f==="annexe"?`<h2>Propriétés des fonctions</h2>${annexe.map(([a,b,c],i)=>`<p style="margin:8px 0"><b>${i+1}. ${esc(a)}</b> : ${esc(b)} <span class="code">${esc(c)}</span></p>`).join("")}`
+  :`<h2>Aide-mémoire : les règles</h2><ul style="padding-left:18px;line-height:1.6"><li>Une page maximum, recto seulement, format 8½ x 11.</li><li>Écrit à la main ou à l'ordinateur (police 12 points minimum, simple interligne).</li><li>Il peut contenir des formules et des exemples.</li><li>Il doit être approuvé par ton prof : envoie-le en photo sur Teams.</li></ul><p class="sub" style="margin-top:12px">À l'examen : 3h, calculatrice scientifique ou graphique (mémoire effacée), règle, équerre, compas, rapporteur et papier quadrillé.</p>`;
+  d.innerHTML=`<div class="box">${body}<div class="row"><button class="ghost">Fermer</button></div></div>`;
+  d.addEventListener("click",e=>{if(e.target===d||e.target.tagName==="BUTTON")d.remove()});document.body.appendChild(d);d.querySelector("button").focus();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const s=document.querySelector(".sheet:not(.celebrate)");s&&s.remove()}});
+
+/* ---------- Branchement à la feuille Google (1.4) ---------- */
+const APP_URL=(()=>{try{if(location.protocol.startsWith("http")&&!/claude|usercontent/.test(location.hostname))return location.origin+location.pathname.replace(/prof\/?(index\.html)?$/,"").replace(/index\.html$/,"")}catch(e){}return"https://ton-adresse.github.io/mathfad/"})();
+let Q=[];try{Q=JSON.parse(ls.get(KEY+"-q"))||[]}catch(e){Q=[]}
+let busy=false,net="ok";
+const persistQ=()=>ls.set(KEY+"-q",Q.length?JSON.stringify(Q):null);
+function seenSave(s){save();op({t:"vu",seen:s.seen})}
+function op(o){if(!LIVE||preview)return;Q.push(o);persistQ();flush()}
+function auth(){return MODE==="prof"?{role:"prof",motDePasse:PW}:{role:"eleve",code:CODE}}
+async function call(body){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),redirect:"follow"});
+  if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
+}
+function setNet(v){if(net===v)return;net=v;const b=document.getElementById("netbar");if(b)b.outerHTML=netBar();else if(v!=="ok")softRender()}
+function netBar(){return LIVE&&net!=="ok"?`<div id="netbar" class="netbar" role="status">Hors connexion. Tes actions sont gardées et seront envoyées dès le retour du réseau.</div>`:`<span id="netbar"></span>`}
+function authFail(r){
+  const e=String(r.erreur||"");
+  if(e==="Mot de passe invalide"){PW=null;ss.set("mathfad-pw",null);loadErr="Mot de passe invalide.";render();return true}
+  if(e==="Code inconnu"){CODE=null;ls.set("mathfad-code",null);ls.set(KEY+"-cache",null);Q=[];persistQ();S.students=[];loadErr="Ce code ne fonctionne pas. Vérifie-le avec ton prof.";render();return true}
+  return false;
+}
+function apply(r){
+  if(Q.length)return;
+  if(MODE==="eleve"&&r.eleve){S.students=[r.eleve];curId=r.eleve.id}
+  if(MODE==="prof"&&r.eleves){S.students=r.eleves;if(profSel&&!stu(profSel))profSel=null}
+  loaded=true;save();softRender();
+}
+async function flush(){
+  if(busy||!Q.length)return;busy=true;const batch=Q.slice();
+  try{
+    const r=await call(Object.assign(auth(),{action:"ops",ops:batch}));
+    setNet("ok");
+    if(!r.ok){if(!authFail(r)){Q.splice(0,batch.length);persistQ();toast("Une action n'a pas pu être enregistrée. On recharge.");busy=false;return load(true)}}
+    else{Q.splice(0,batch.length);persistQ();apply(r)}
+  }catch(e){setNet("off")}
+  busy=false;if(Q.length&&net==="ok")flush();
+}
+async function load(manual){
+  if(!LIVE)return;if(MODE==="eleve"&&!CODE)return;if(MODE==="prof"&&!PW)return;
+  if(Q.length)return flush();
+  try{
+    const r=await call(Object.assign(auth(),{action:MODE==="prof"?"liste":"lire"}));
+    setNet("ok");
+    if(!r.ok){if(!authFail(r)){loadErr=r.erreur||"Erreur";render()}return}
+    apply(r);if(manual)toast("À jour ✅");
+  }catch(e){setNet("off");if(!loaded&&!S.students.length){loadErr="Pas de connexion pour l'instant. Réessaie dans un moment.";render()}}
+}
+function softRender(){
+  const a=document.activeElement;
+  if(a&&app.contains(a)&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)&&a.type!=="checkbox"&&(a.value||"").trim())return;
+  const y=scrollY;render();scrollTo(0,y);
+}
+function logout(){
+  if(MODE==="prof"){PW=null;ss.set("mathfad-pw",null)}else{CODE=null;ls.set("mathfad-code",null);ls.set(KEY+"-cache",null);Q=[];persistQ()}
+  S.students=[];loaded=false;loadErr="";profSel=null;render();top0();
+}
+function copy(t){try{navigator.clipboard.writeText(t)}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();document.execCommand("copy");x.remove()}}
+
+/* ---------- Écrans d'entrée ---------- */
+const brandBig=`<div class="ent-brand">Math<span>FAD</span></div>`;
+function entry(inner){app.innerHTML=`<main class="entry"><div class="ent-hero">${shipBadge("#1F7A8C")}${brandBig}</div>${inner}<p class="foot">MathFAD ${VERSION} · Conçu par Claude Leclerc</p></main>`}
+function codeScreen(){
+  entry(`<form class="card ent" id="fCode"><h1>Bienvenue à bord !</h1><p class="sub">Entre le code que ton prof t'a donné. Ton cell s'en souviendra.</p>
+   <label for="inCode">Ton code</label><input id="inCode" class="codein" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="EX. MX4K7Q">
+   ${loadErr?`<p class="err" role="alert">${esc(loadErr)}</p>`:""}<button class="big-btn" type="submit">Entrer</button></form>
+   <div class="fiches" style="margin-top:12px"><button data-a="install" type="button">📲 Comment installer MathFAD sur ton cell</button></div>`);
+  const f=document.getElementById("fCode"),i=document.getElementById("inCode");
+  i.addEventListener("input",()=>{i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,"")});
+  f.addEventListener("submit",async e=>{e.preventDefault();const v=i.value.trim();if(v.length<6){loadErr="Ton code a 6 caractères.";return codeScreen()}
+    const b=f.querySelector("button");b.disabled=true;b.textContent="Un instant…";
+    try{const r=await call({role:"eleve",code:v,action:"lire"});
+      if(!r.ok){loadErr=r.erreur==="Code inconnu"?"Ce code ne fonctionne pas. Vérifie-le avec ton prof.":String(r.erreur);return codeScreen()}
+      CODE=v;ls.set("mathfad-code",v);loadErr="";S.students=[r.eleve];curId=r.eleve.id;loaded=true;save();render();top0();
+    }catch(err){loadErr="Pas de connexion pour l'instant. Réessaie dans un moment.";codeScreen()}});
+  i.focus();
+}
+function loginScreen(){
+  entry(`<form class="card ent" id="fPw"><h1>Vue prof</h1><p class="sub">Le mot de passe que tu as choisi dans ta feuille Google.</p>
+   <label for="inPw">Mot de passe</label><input id="inPw" type="password" autocomplete="current-password">
+   ${loadErr?`<p class="err" role="alert">${esc(loadErr)}</p>`:""}<button class="big-btn" type="submit">Entrer</button></form>`);
+  const f=document.getElementById("fPw"),i=document.getElementById("inPw");
+  f.addEventListener("submit",async e=>{e.preventDefault();const v=i.value;if(!v)return;const b=f.querySelector("button");b.disabled=true;b.textContent="Un instant…";
+    try{const r=await call({role:"prof",motDePasse:v,action:"liste"});
+      if(!r.ok){loadErr=r.erreur==="Mot de passe invalide"?"Mot de passe invalide.":String(r.erreur);return loginScreen()}
+      PW=v;ss.set("mathfad-pw",v);loadErr="";S.students=r.eleves;loaded=true;view="prof";render();top0();
+    }catch(err){loadErr="Pas de connexion pour l'instant. Réessaie dans un moment.";loginScreen()}});
+  i.focus();
+}
+function loadingScreen(){
+  entry(`<div class="card ent"><p class="sub" style="text-align:center">${loadErr?esc(loadErr):"Chargement de ton expédition…"}</p>${loadErr?`<button class="big-btn" id="retry">Réessayer</button>`:""}${MODE==="prof"?`<p style="text-align:center"><button class="lnk" data-a="logout">Se déconnecter</button></p>`:""}</div>`);
+  const b=document.getElementById("retry");if(b)b.onclick=()=>{loadErr="";loadingScreen();load()};
+}
+
+/* ---------- Installer sur le cell ---------- */
+let deferredPrompt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),isAndroid=/Android/.test(navigator.userAgent);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+function installPage(){
+  const d=document.createElement("div");d.className="sheet";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  const ios=`<h3 class="h3">📱 iPhone</h3><ol class="steps-ol"><li>Ouvre le lien de MathFAD dans <b>Safari</b>. S'il s'ouvre dans Teams, touche <b>⋯</b> puis <b>Ouvrir dans le navigateur</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut), en bas de l'écran.</li><li>Descends et touche <b>Sur l'écran d'accueil</b>.</li><li>Touche <b>Ajouter</b>. L'icône MathFAD apparaît avec tes applis.</li></ol>`;
+  const and=`<h3 class="h3">🤖 Android</h3><ol class="steps-ol"><li>Ouvre le lien de MathFAD dans <b>Chrome</b>. S'il s'ouvre dans Teams, touche <b>⋮</b> puis <b>Ouvrir dans le navigateur</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Touche <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.</li><li>Confirme. L'icône MathFAD apparaît avec tes applis.</li></ol>`;
+  d.innerHTML=`<div class="box"><h2>📲 Installer MathFAD sur ton cell</h2>
+   ${standalone?`<div class="info">C'est déjà fait : tu utilises MathFAD comme une appli 🎉</div>`:""}
+   ${deferredPrompt?`<button class="big-btn" id="instNow" style="margin:8px 0">Installer maintenant</button>`:""}
+   <p class="sub">Une fois installée, MathFAD s'ouvre d'un seul toucher, comme une vraie appli. Ton code reste mémorisé.</p>
+   ${isAndroid?and+ios:ios+and}
+   <p class="sub" style="margin-top:10px">Besoin d'aide ? Écris à ton prof sur Teams.</p>
+   <div class="row"><button class="ghost" data-x="no">Fermer</button></div></div>`;
+  d.addEventListener("click",async e=>{if(e.target===d||e.target.dataset.x==="no")d.remove();if(e.target.id==="instNow"&&deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;d.remove()}});
+  document.body.appendChild(d);d.querySelector("button").focus();
+}
+
+/* ---------- Démarrage ---------- */
+if("serviceWorker" in navigator&&LIVE&&location.protocol==="https:")navigator.serviceWorker.register((window.MATHFAD_PROF?"../":"./")+"sw.js").catch(()=>{});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&LIVE){if(Q.length)flush();else load()}});
+addEventListener("online",()=>{setNet("ok");flush()});
+setInterval(()=>{if(!LIVE)return;if(Q.length)flush();else if(MODE==="prof"&&document.visibilityState==="visible"&&!preview)load()},60000);
+setInterval(()=>{if(LIVE&&Q.length)flush()},20000);
+if(LIVE&&MODE==="eleve"&&S.students.length)loaded=true;
+render();
+if(LIVE)load();
+
+</script>
+</body>
+</html>
