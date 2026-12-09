@@ -227,6 +227,35 @@ tr.arch{opacity:.5}
 .addsig{display:flex;gap:8px;margin-top:10px}.addsig select{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);min-height:40px}
 .steps-ol{padding-left:20px;margin:6px 0;line-height:1.55}.steps-ol li{margin:6px 0}
 .box .h3{margin-top:14px}
+.gnote{background:var(--goldsoft);color:var(--golddeep);border-radius:12px;padding:10px 14px;font-weight:600;margin:8px 0 0}
+.gecarts{background:#B3261E;color:#fff;border-radius:16px;padding:16px;margin-top:14px}
+.gecarts h2{margin:0 0 8px;font-size:1.15rem;color:#fff}
+.gecarts ul{list-style:none;margin:0;padding:0}
+.gecarts li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid rgba(255,255,255,.35)}
+.gecarts .gpetit{color:#ffdcd8}
+.gbtns{display:flex;gap:8px;flex-wrap:wrap}
+.gtools{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#gq{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;min-height:44px;font-size:16px;flex:1;min-width:200px}
+.gtabw{overflow-x:auto}
+.gtab{width:100%;border-collapse:collapse;font-size:.92rem}
+.gtab th{text-align:left;color:var(--muted);font-size:.78rem;font-weight:700;padding:8px;border-bottom:1px solid var(--line)}
+.gtab td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.gtab tbody tr{cursor:pointer}
+.gtab tbody tr:hover,.gtab tbody tr:focus{background:var(--bg);outline:none}
+.gtab tr.gret{color:var(--muted)}
+.gpetit{color:var(--muted);font-size:.82rem}
+.gbox{background:var(--card);color:var(--ink);border-radius:18px;max-width:640px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+.gbox h3{font-size:.95rem;margin:18px 0 6px}
+.gfh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.gfh h2{margin:0}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.ggrid label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.gk{display:block;font-size:.8rem;color:var(--muted)}
+.gbox select,.gbox input,.gbox textarea{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;min-height:40px;font-size:16px;font-family:inherit}
+.gbox textarea{width:100%;box-sizing:border-box}
+.glst{margin:0;padding-left:18px;line-height:1.6}
+.gajout{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gajout input{flex:1;min-width:110px}
 </style>
 </head>
 <body>
@@ -660,7 +689,7 @@ const TEAMS_MSG=["Salut {p} ! Comment ça va avec tes maths ?","Allo {p} ! Comme
 const RAPPELS=["T'as fait des maths cette semaine ? N'oublie pas de le noter !","Petit rappel : ce que tu fais compte seulement si tu le notes 😉","Une page, dix minutes, un coucou… tout compte. Tu le notes ?","Avant de fermer ta semaine, tu veux inscrire ce que tu as fait ?"];
 const FIER=["J'ai fait plusieurs pages","J'ai compris une notion difficile","Grosse séance de travail","J'ai refait un exercice raté","Autre"];
 
-const VERSION="1.4";
+const VERSION="1.5";
 const API="https://script.google.com/macros/s/AKfycbyYer5yP18I3xuw472DaEzF-x3_q97bh57_Y1smg1BQnZlKvA5J7ezYjr38ajvVLMnG/exec";
 /* Mode : élève (par défaut), prof (#prof ou dossier /prof/), démo (#demo) */
 const MODE=(()=>{const h=location.hash.toLowerCase();if(h==="#demo")return"demo";if(h==="#prof"||window.MATHFAD_PROF)return"prof";if(h==="#eleve")return"eleve";return window.MATHFAD_DEMO?"demo":"eleve"})();
@@ -932,7 +961,7 @@ function renderListe(){
   const actWeek=act.filter(s=>weekSet(s).has(wKey(today())));
   const quiet=act.filter(needsWord);
   const kp=(f,n,t)=>`<button class="kpi ${filter===f?"on":""}" data-a="filter" data-f="${f}" aria-pressed="${filter===f}"><b>${n}</b><span>${t}</span></button>`;
-  let h=`<main class="wide"><div class="phead"><div><h1>Math<span style="color:var(--gold)">FAD</span> · vue prof</h1><p>${new Date().toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"})}</p></div>${LIVE?`<button class="smallbtn" data-a="rafraichir">↻ Actualiser</button>`:""}</div>
+  let h=`<main class="wide"><div class="phead"><div><h1>Math<span style="color:var(--gold)">FAD</span> · vue prof</h1><p>${new Date().toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"})}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="smallbtn" data-g="ouvrirG">🗂 Gestion</button>${LIVE?`<button class="smallbtn" data-a="rafraichir">↻ Actualiser</button>`:""}</div></div>
   <div class="kpis">${kp("tous",act.length,"élèves au dossier")}${kp("semaine",actWeek.length,"actifs cette semaine")}${kp("valider",nPend,"à valider")}${kp("mot",quiet.length,"auraient besoin d'un petit mot")}</div>`;
   let list=showArch?S.students.slice():act;
   const titles={tous:"Tes élèves",semaine:"Actifs cette semaine",valider:"Ont quelque chose à valider",mot:"Auraient besoin d'un petit mot"};
@@ -1177,6 +1206,111 @@ function installPage(){
   d.addEventListener("click",async e=>{if(e.target===d||e.target.dataset.x==="no")d.remove();if(e.target.id==="instNow"&&deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;d.remove()}});
   document.body.appendChild(d);d.querySelector("button").focus();
 }
+
+/* ---------- Gestion (1.5) : suivi administratif des élèves ---------- */
+let gView=false,G=null,gErr="",gOuvert=null,gQ="",gRet=false,gBusy=false,gMsg="";
+const G_STATUTS={actif:"Actif",confirmer:"À confirmer",termine:"Terminé",retire:"Retiré"};
+const gJours=d=>d?Math.floor((Date.now()-new Date(d))/864e5):null;
+const gDate=d=>{if(!d)return"";const t=new Date(String(d).length===10?d+"T12:00":d);return isNaN(t)?"":t.toLocaleDateString("fr-CA",{day:"numeric",month:"short",year:t.getFullYear()!==new Date().getFullYear()?"numeric":undefined})};
+const gNom=e=>(e.prenom?e.prenom+" ":"")+(e.nom||"");
+const gContact=e=>{const c=e.contact||{};return[c.dernierEleve,e.coucou].filter(Boolean).sort().pop()||null};
+const gProg=e=>{const p=e.progression||{},b=[];if(p.etape)b.push(p.etape);if(p.page)b.push("p."+p.page);return b.join(" · ")};
+async function gCall(body){
+  gBusy=true;
+  try{const r=await call(Object.assign({role:"prof",motDePasse:PW},body));
+    if(!r.ok){if(!authFail(r)){gErr=r.erreur||"Erreur"}return null}
+    gErr="";G=r;return r}
+  catch(e){gErr="Pas de connexion pour l'instant. Réessaie dans un moment.";return null}
+  finally{gBusy=false}
+}
+async function gLoad(){if(!LIVE)return;await gCall({action:"gestion"});if(gView)gRender()}
+async function gOps(ops,msg){gMsg="Enregistrement…";gRender();const r=await gCall({action:"gops",ops});gMsg=r?(msg||"Enregistré."):"";gRender()}
+function gRender(){
+  if(!gView)return;
+  const keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#gfiche textarea,#gfiche input,#gq");
+  if(keep&&document.activeElement.id!=="gq"){return}
+  const y=scrollY;
+  let h=`<main class="wide"><button class="back" data-g="retour">‹ Vue prof</button>
+  <div class="phead"><div><h1>Gestion</h1><p>${G&&G.meta&&G.meta.maj?`Mis à jour par Claude le ${esc(gDate(G.meta.maj.le))}${G.meta.maj.resume?" · "+esc(G.meta.maj.resume):""}`:"Pas encore de mise à jour par Claude."}</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="smallbtn" data-g="demande" ${gDemAtt()?"disabled":""}>Mettre à jour</button><button class="smallbtn" data-g="recharger">↻ Actualiser</button></div></div>`;
+  const d=G&&G.meta&&G.meta.demande;
+  if(gDemAtt())h+=`<p class="gnote">Mise à jour demandée le ${esc(gDate(d.demandeLe))} : Claude la fera au prochain passage, vers 9h15 (jours de semaine).</p>`;
+  else if(d&&d.traiteeLe)h+=`<p class="gnote">Dernière mise à jour demandée : faite le ${esc(gDate(d.traiteeLe))}</p>`;
+  if(!LIVE)h+=`<section class="card"><p>L'écran Gestion fonctionne seulement dans la vraie page prof.</p></section>`;
+  else if(!G)h+=`<section class="card"><p>${gErr?esc(gErr):"Chargement…"}</p>${gErr?`<button class="smallbtn" data-g="recharger">Réessayer</button>`:""}</section>`;
+  else{
+    const ec=(G.ecarts||[]).filter(x=>!x.regle).sort((a,b)=>(a.le||"").localeCompare(b.le||""));
+    if(ec.length)h+=`<section class="gecarts" role="alert"><h2>⚠ ${ec.length} différence${ec.length>1?"s":""} avec la liste officielle</h2><ul>${ec.map(x=>{
+      const act=x.type==="nouveau"&&x.eleveId?`<button class="okbtn" data-g="ajouter" data-id="${esc(x.id)}">Ajouter dans l'appli</button>`:(x.type==="barre"||x.type==="absent")&&x.eleveId?`<button class="okbtn" data-g="retirer" data-id="${esc(x.id)}">Marquer retiré</button>`:"";
+      return`<li><span>${esc(x.message)} <span class="gpetit">(${esc(gDate(x.le))})</span></span><span class="gbtns">${act}<button class="smallbtn" data-g="regler" data-id="${esc(x.id)}">Vu, c'est réglé</button></span></li>`}).join("")}</ul></section>`;
+    const q=gQ.trim().toLowerCase();
+    const l=(G.eleves||[]).filter(e=>(gRet||e.statut!=="retire")&&(!q||gNom(e).toLowerCase().includes(q)))
+      .sort((a,b)=>(a.nom||"").localeCompare(b.nom||"","fr")||(a.prenom||"").localeCompare(b.prenom||"","fr"));
+    h+=`<section class="card"><div class="gtools"><input id="gq" type="search" placeholder="Chercher un élève" value="${esc(gQ)}" aria-label="Chercher un élève"><label class="chk" style="margin:0"><input type="checkbox" data-g="ret" ${gRet?"checked":""}> Montrer aussi les élèves retirés</label></div>
+    <div class="gtabw"><table class="gtab"><thead><tr><th>Élève</th><th>Sigle</th><th>Où il est rendu</th><th>Dernier contact</th></tr></thead><tbody>${l.map(e=>{
+      const dc=gContact(e),j=gJours(dc);
+      const past=e.statut!=="retire"&&e.statut!=="termine"&&(j===null||j>14)?` <span class="tag warn">${j===null?"aucun contact":j+" j"}</span>`:"";
+      const et=e.statut&&e.statut!=="actif"?` <span class="tag">${esc(G_STATUTS[e.statut]||e.statut)}</span>`:"";
+      return`<tr data-g="fiche" data-id="${esc(e.id)}" tabindex="0" class="${e.statut==="retire"?"gret":""}"><td><b>${esc(gNom(e))}</b>${et}</td><td>${esc(e.sigle||"")}</td><td>${esc(gProg(e))}</td><td>${dc?esc(gDate(dc)):""}${past}</td></tr>`}).join("")||`<tr><td colspan="4" class="gpetit">Aucun élève.</td></tr>`}</tbody></table></div>
+    <p class="gpetit" style="margin-top:10px">${(G.eleves||[]).filter(e=>e.statut!=="retire").length} élèves (sans les retirés). Liste comparée chaque vendredi à la liste officielle de SharePoint.</p></section>`;
+  }
+  h+=`<p class="foot">MathFAD ${VERSION} · Conçu par Claude Leclerc</p></main>`;
+  app.innerHTML=netBar()+h;scrollTo(0,y);
+  const qi=document.getElementById("gq");if(qi){qi.oninput=()=>{gQ=qi.value;const p=qi.selectionStart;gRender();const n=document.getElementById("gq");n.focus();n.setSelectionRange(p,p)}}
+  if(gOuvert)gFiche();
+}
+const gDemAtt=()=>{const d=G&&G.meta&&G.meta.demande;return!!(d&&d.demandeLe&&(!d.traiteeLe||d.traiteeLe<d.demandeLe))};
+function gFiche(){
+  document.querySelectorAll("#gfiche").forEach(x=>x.remove());
+  const e=G&&(G.eleves||[]).find(x=>x.id===gOuvert);if(!e){gOuvert=null;return}
+  const c=e.contact||{},p=e.progression||{},n=(G.notes||{})[e.id]||{};
+  const exams=[...(e.examens||[]).map((x,i)=>Object.assign({},x,{i,man:1})),...(e.trouves||[]).filter(t=>t.type==="examen")].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const sig=(e.siglesReussis||[]).map((x,i)=>Object.assign({},x,{i}));
+  const autres=(e.trouves||[]).filter(t=>t.type!=="examen");
+  const d=document.createElement("div");d.className="sheet";d.id="gfiche";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="gbox">
+  <div class="gfh"><div><h2>${esc(gNom(e))}</h2><p class="gpetit">Inscrit le ${esc(gDate(e.inscription)||"?")}</p></div><button class="ghost" data-g="fermer" aria-label="Fermer" style="min-height:40px;padding:6px 14px">✕</button></div>
+  <div class="ggrid"><label>Statut<select data-g="statut">${Object.entries(G_STATUTS).map(([k,v])=>`<option value="${k}" ${e.statut===k?"selected":""}>${v}</option>`).join("")}</select></label>
+  <label>Sigle en cours<input data-g="sigle" value="${esc(e.sigle||"")}" placeholder="ex. MAT-3051"></label></div>
+  <h3>Où il est rendu</h3><p>${esc(gProg(e)||"Inconnu")}</p>${p.detail?`<p class="gpetit">${esc(p.detail)}</p>`:""}
+  <h3>Contacts</h3><div class="ggrid">
+   <div><span class="gk">Dernier message de l'élève</span>${c.dernierEleve?esc(gDate(c.dernierEleve)):"Aucun"}${c.extrait?`<div class="gpetit">« ${esc(c.extrait)} »</div>`:""}</div>
+   <div><span class="gk">Ton dernier message</span>${c.dernierProf?esc(gDate(c.dernierProf)):"Aucun"}</div></div>
+  <h3>Examens</h3><ul class="glst">${exams.length?exams.map(x=>`<li>${esc(gDate(x.date))} · ${esc(x.sigle||"")} · ${esc(x.resultat||"")} ${x.reussi===false?"(échec)":x.reussi?"(réussi)":""}${x.man?` <button class="lnk" data-g="del" data-k="examens" data-i="${x.i}">retirer</button>`:` <span class="gpetit">repéré dans Teams</span>`}</li>`).join(""):`<li class="gpetit">Aucun pour l'instant</li>`}</ul>
+  <form class="gajout" data-form="ex"><input name="date" type="date" aria-label="Date"><input name="sigle" placeholder="Sigle" aria-label="Sigle"><input name="resultat" placeholder="Résultat (ex. 72%)" aria-label="Résultat"><select name="reussi" aria-label="Réussi ou échoué"><option value="1">Réussi</option><option value="0">Échoué</option></select><button class="smallbtn">Ajouter</button></form>
+  <h3>Sigles réussis</h3><ul class="glst">${sig.length?sig.map(x=>`<li>${esc(x.sigle)} · ${esc(x.note||"")} · ${esc(gDate(x.date))} <button class="lnk" data-g="del" data-k="siglesReussis" data-i="${x.i}">retirer</button></li>`).join(""):`<li class="gpetit">Aucun pour l'instant</li>`}</ul>
+  <form class="gajout" data-form="sg"><input name="sigle" placeholder="Sigle" aria-label="Sigle"><input name="note" placeholder="Note" aria-label="Note"><input name="date" type="date" aria-label="Date"><button class="smallbtn">Ajouter</button></form>
+  <h3>Envois corrigés</h3><ul class="glst">${(e.envois||[]).length?e.envois.map(v=>`<li>${esc(gDate(v.date))} · ${esc(v.dossier||"")} · ${esc(v.photos||"?")} photo(s)${v.classement?" · "+esc(v.classement):""}${v.pages?`<div class="gpetit">${esc(v.pages)}</div>`:""}</li>`).join(""):`<li class="gpetit">Aucun</li>`}</ul>
+  ${autres.length?`<h3>Repéré dans Teams</h3><ul class="glst">${autres.map(t=>`<li>${esc(gDate(t.date))} · ${esc(t.texte)}</li>`).join("")}</ul>`:""}
+  <h3>Mes notes</h3><textarea data-g="notes" rows="4" placeholder="Ce que tu veux retenir sur cet élève">${esc(n.texte||"")}</textarea>
+  <p class="gpetit" role="status">${esc(gMsg)}</p>
+  <p class="gpetit">Contacts, progression et envois sont mis à jour par Claude${e.majClaude?", la dernière fois le "+esc(gDate(e.majClaude)):""}. Tes notes et tes champs ne sont jamais modifiés par Claude.</p></div>`;
+  document.body.appendChild(d);
+  const ch=champs=>gOps([{t:"g_champs",id:e.id,champs}]);
+  d.addEventListener("click",ev=>{const b=ev.target.closest("[data-g]");if(ev.target===d||(b&&b.dataset.g==="fermer")){gOuvert=null;gMsg="";d.remove();return}
+    if(b&&b.dataset.g==="del"){const k=b.dataset.k,arr=(e[k]||[]).slice();arr.splice(+b.dataset.i,1);ch({[k]:arr})}});
+  d.querySelector('[data-g="statut"]').onchange=ev=>ch({statut:ev.target.value});
+  d.querySelector('[data-g="sigle"]').onchange=ev=>ch({sigle:ev.target.value.trim()});
+  d.querySelector('[data-g="notes"]').onchange=ev=>gOps([{t:"g_note",id:e.id,texte:ev.target.value}],"Note enregistrée.");
+  d.querySelectorAll("form[data-form]").forEach(f=>f.onsubmit=ev=>{ev.preventDefault();const F=new FormData(f);
+    if(f.dataset.form==="ex"){if(!F.get("resultat")&&!F.get("sigle"))return;ch({examens:[...(e.examens||[]),{date:F.get("date"),sigle:F.get("sigle"),resultat:F.get("resultat"),reussi:F.get("reussi")==="1"}]})}
+    else{if(!F.get("sigle"))return;ch({siglesReussis:[...(e.siglesReussis||[]),{sigle:F.get("sigle"),note:F.get("note"),date:F.get("date")}]})}});
+}
+app.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-g]");if(!b)return;const k=b.dataset.g;
+  if(k==="ouvrirG"){gView=true;gOuvert=null;render();top0();if(!G)gLoad();else gLoad()}
+  else if(k==="retour"){gView=false;gOuvert=null;render();top0()}
+  else if(k==="recharger"){G=G;gLoad()}
+  else if(k==="demande")gOps([{t:"g_demande"}],"Demande enregistrée.");
+  else if(k==="regler")gOps([{t:"g_regler",id:b.dataset.id}]);
+  else if(k==="ajouter")gOps([{t:"g_ajouter",id:b.dataset.id}],"Élève ajouté.");
+  else if(k==="retirer")gOps([{t:"g_retirer",id:b.dataset.id}],"Élève marqué retiré.");
+  else if(k==="ret"){gRet=b.checked;gRender()}
+  else if(k==="fiche"){gOuvert=b.dataset.id;gMsg="";gFiche()}
+});
+app.addEventListener("keydown",ev=>{if(ev.key==="Enter"){const t=ev.target.closest&&ev.target.closest('tr[data-g="fiche"]');if(t){gOuvert=t.dataset.id;gMsg="";gFiche()}}});
+{const _rp=renderProf;renderProf=function(){gView?gRender():_rp()}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&gOuvert){gOuvert=null;gMsg=""}});
 
 /* ---------- Démarrage ---------- */
 if("serviceWorker" in navigator&&LIVE&&location.protocol==="https:")navigator.serviceWorker.register((window.MATHFAD_PROF?"../":"./")+"sw.js").catch(()=>{});
