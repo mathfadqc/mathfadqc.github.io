@@ -256,6 +256,7 @@ tr.arch{opacity:.5}
 .glst{margin:0;padding-left:18px;line-height:1.6}
 .gajout{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .gajout input{flex:1;min-width:110px}
+.tbtns{display:flex;flex-direction:column;gap:8px;align-items:flex-end}@media(max-width:640px){.dhead{flex-wrap:wrap}.dhead .tbtns{flex-basis:100%;align-items:stretch}.dhead .tbtns a{text-align:center}}.teamsbtn.alt{background:#fff;color:#4B53BC;border:2px solid #4B53BC}
 </style>
 </head>
 <body>
@@ -689,7 +690,7 @@ const TEAMS_MSG=["Salut {p} ! Comment ça va avec tes maths ?","Allo {p} ! Comme
 const RAPPELS=["T'as fait des maths cette semaine ? N'oublie pas de le noter !","Petit rappel : ce que tu fais compte seulement si tu le notes 😉","Une page, dix minutes, un coucou… tout compte. Tu le notes ?","Avant de fermer ta semaine, tu veux inscrire ce que tu as fait ?"];
 const FIER=["J'ai fait plusieurs pages","J'ai compris une notion difficile","Grosse séance de travail","J'ai refait un exercice raté","Autre"];
 
-const VERSION="1.5";
+const VERSION="1.6";
 const API="https://script.google.com/macros/s/AKfycbyYer5yP18I3xuw472DaEzF-x3_q97bh57_Y1smg1BQnZlKvA5J7ezYjr38ajvVLMnG/exec";
 /* Mode : élève (par défaut), prof (#prof ou dossier /prof/), démo (#demo) */
 const MODE=(()=>{const h=location.hash.toLowerCase();if(h==="#demo")return"demo";if(h==="#prof"||window.MATHFAD_PROF)return"prof";if(h==="#eleve")return"eleve";return window.MATHFAD_DEMO?"demo":"eleve"})();
@@ -844,7 +845,7 @@ const app=document.getElementById("app");
 function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function resume(s){if(s.statut==="pause"){const p=s.pauses.find(p=>!p.end);if(p)p.end=iso(new Date());s.statut="cours";setTimeout(()=>toast("Content de te revoir, "+s.prenom+" ! Ta série t'attendait 🔥"),50)}}
 function addAct(s,type,text){resume(s);s.activity.push({id:"a"+Date.now()+Math.random().toString(36).slice(2,6),date:iso(new Date()),type,text:text||null,reaction:null})}
-const teamsUrl=s=>{const m=TEAMS_MSG[Math.floor(Math.random()*TEAMS_MSG.length)].replace("{p}",s.prenom);return"https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(s.email)+"&message="+encodeURIComponent(m)};
+const teamsUrl=s=>{const m=TEAMS_MSG[Math.floor(Math.random()*TEAMS_MSG.length)].replace("{p}",s.prenom);return"https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(emailOf(s))+"&message="+encodeURIComponent(m)};
 const profTeams="https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(PROF_EMAIL);
 const LAB={maths:"J'ai fait mes maths",coucou:"Coucou au prof",fier:"Je suis fier de moi",mot:"Mot de ton prof"};
 
@@ -970,8 +971,8 @@ function renderListe(){
   h+=`<section class="card"><div class="lhead"><h2>${titles[filter]}</h2>${filter!=="tous"?`<button class="lnk" data-a="filter" data-f="tous">Voir tous</button>`:""}</div>
   <ul class="names">${list.map(s=>{const l=lastActive(s),d=l?daysAgo(l):null,pend=pendingOf(s).length,cc=curCode(s);
     const tags=[cc?`<span class="tag" style="background:${expCol(cc)};color:#fff">${esc(short(cc))}</span>`:"",pend?`<span class="tag dot">${pend} à valider</span>`:"",s.statut==="pause"?`<span class="tag">En pause</span>`:"",s.statut==="attente"?`<span class="tag">En attente</span>`:"",s.archived?`<span class="tag">Archivé</span>`:"",(s.statut==="cours"&&!s.archived&&(d===null||d>=7))?`<span class="tag warn">${d===null?"jamais":d+" j"}</span>`:""].join("");
-    return`<li><button class="nm" data-a="ouvrir" data-s="${s.id}"><span class="mini">${badge(levelNow(s))}</span><span class="pn">${esc(s.prenom)} <span class="stars sm">${stars(s)}</span></span><span class="tags">${tags}</span><span class="chev" aria-hidden="true">›</span></button></li>`}).join("")||`<li class="empty">Personne dans cette liste.</li>`}</ul>
-  <label class="chk"><input type="checkbox" data-a="showarch" ${showArch?"checked":""}> Voir aussi les élèves archivés</label></section>`;
+    return`<li><button class="nm" data-a="ouvrir" data-s="${s.id}"><span class="mini">${badge(levelNow(s))}</span><span class="pn">${esc(s.prenom)}${s.nom?" "+esc(s.nom):""} <span class="stars sm">${stars(s)}</span></span><span class="tags">${tags}</span><span class="chev" aria-hidden="true">›</span></button></li>`}).join("")||`<li class="empty">Personne dans cette liste.</li>`}</ul>
+  <label class="chk"><input type="checkbox" data-a="showarch" ${showArch?"checked":""}> Voir aussi les élèves archivés</label>${sansSigle().length?`<p class="sub" style="margin-top:12px">Pas encore de dossier, faute de sigle dans 🗂 Gestion : ${sansSigle().map(g=>esc(g.prenom+" "+g.nom)).join(", ")}</p>`:""}</section>`;
   h+=`<section class="card"><h2>Inscrire un élève</h2><p class="sub">L'appli génère son code, tu le lui envoies par Teams</p><form class="form" id="inscr"><label>Prénom<input name="p" required autocomplete="off"></label><label>Adresse scolaire (Teams)<input name="e" type="email" required autocomplete="off"></label><fieldset class="sigs"><legend>Sigles (le premier coché commence)</legend>${SIGLES.map((c,i)=>`<label><input type="checkbox" name="g" value="${c}" ${i===0?"checked":""}> ${c}</label>`).join("")}</fieldset><button class="okbtn" style="min-height:44px">Inscrire</button></form><p id="newcode" class="sub" style="margin-top:10px">${newMsg}</p></section>`;
   h+=`<section class="card"><h2>Le lien à donner aux élèves</h2><p class="sub">Ils l'ouvrent sur leur cell, entrent leur code, puis l'installent sur leur écran d'accueil</p><div class="linkrow"><span class="code">${esc(APP_URL)}</span><button class="smallbtn" data-a="copyLink">Copier</button><button class="smallbtn" data-a="install">📲 Comment installer</button></div></section>`;
   h+=`<p class="foot">${LIVE?"":"Démonstration : les adresses Teams sont fictives. "}MathFAD ${VERSION} · Conçu par Claude Leclerc${MODE==="prof"?` · <button class="lnk" data-a="logout">Se déconnecter</button>`:""}</p></main>`;
@@ -980,7 +981,7 @@ function renderListe(){
 function renderDossier(s){
   const code=dispCode(s),cur=curCode(s),lv=levelOf(s,code),ser=series(s),wk=weekSet(s),l=lastActive(s),pend=pendingOf(s),R=reussis(s);
   let h=`<main class="wide"><button class="back" data-a="retour">‹ Tous les élèves</button>
-  <div class="dhead"><div style="width:68px;height:68px;flex:none">${badge(lv)}</div><div style="flex:1"><h1>${esc(s.prenom)} <span class="stars" style="color:var(--gold)">${stars(s)}</span></h1><p>${esc(TITRES[lv][0])} · niveau ${lv+1}${cur?" · "+esc(short(cur)):""} · code <span class="code">${esc(s.code)}</span></p></div><a class="teamsbtn" href="${esc(teamsUrl(s))}">Écrire sur Teams ↗</a></div>
+  <div class="dhead"><div style="width:68px;height:68px;flex:none">${badge(lv)}</div><div style="flex:1"><h1>${esc(s.prenom)}${s.nom?" "+esc(s.nom):""} <span class="stars" style="color:var(--gold)">${stars(s)}</span></h1><p>${esc(TITRES[lv][0])} · niveau ${lv+1}${cur?" · "+esc(short(cur)):""} · code <span class="code">${esc(s.code)}</span></p></div>${emailOf(s)?`<div class="tbtns"><a class="teamsbtn" href="${esc(teamsUrl(s))}">Écrire sur Teams ↗</a><a class="teamsbtn alt" href="${esc(codeUrl(s))}">Envoyer son lien et son code ↗</a></div>`:`<p class="sub" style="max-width:220px">Adresse Teams pas encore trouvée. Claude la cherche chaque matin.</p>`}</div>
   <div class="kpis"><div class="kpi"><b>${wk.size}</b><span>semaines actives</span></div><div class="kpi"><b>${ser.state==="pause"?"En pause":"🔥 "+ser.n}</b><span>${ser.state==="gel"?"série gelée":"série"}</span></div><div class="kpi"><b>⚡ ${eclairs(s)}</b><span>éclairs</span></div><div class="kpi"><b>${l?rel(l):"aucune"}</b><span>dernière activité</span></div></div>
   <div class="pgrid">`;
   h+=`<section class="card"><h2>Un petit mot pour ${esc(s.prenom)}</h2><p class="sub">Il le verra en haut de son appli, avec un bouton 👍 ou « Répondre sur Teams »</p><textarea id="motTxt" class="ta" placeholder="Ex. Belle semaine ! Le chapitre 2 avance bien." aria-label="Petit mot"></textarea><div style="text-align:right;margin-top:8px"><button class="okbtn" data-a="envoyerMot" data-s="${s.id}">Envoyer le mot</button></div>
@@ -1119,7 +1120,7 @@ function apply(r){
   if(Q.length)return;
   if(MODE==="eleve"&&r.eleve){S.students=[r.eleve];curId=r.eleve.id}
   if(MODE==="prof"&&r.eleves){S.students=r.eleves;if(profSel&&!stu(profSel))profSel=null}
-  loaded=true;save();softRender();
+  loaded=true;save();softRender();if(MODE==="prof")setTimeout(autoSync,50);
 }
 async function flush(){
   if(busy||!Q.length)return;busy=true;const batch=Q.slice();
@@ -1178,7 +1179,7 @@ function loginScreen(){
   f.addEventListener("submit",async e=>{e.preventDefault();const v=i.value;if(!v)return;const b=f.querySelector("button");b.disabled=true;b.textContent="Un instant…";
     try{const r=await call({role:"prof",motDePasse:v,action:"liste"});
       if(!r.ok){loadErr=r.erreur==="Mot de passe invalide"?"Mot de passe invalide.":String(r.erreur);return loginScreen()}
-      PW=v;ss.set("mathfad-pw",v);loadErr="";S.students=r.eleves;loaded=true;view="prof";render();top0();
+      PW=v;ss.set("mathfad-pw",v);loadErr="";S.students=r.eleves;loaded=true;view="prof";render();top0();gLoad();
     }catch(err){loadErr="Pas de connexion pour l'instant. Réessaie dans un moment.";loginScreen()}});
   i.focus();
 }
@@ -1219,7 +1220,7 @@ async function gCall(body){
   gBusy=true;
   try{const r=await call(Object.assign({role:"prof",motDePasse:PW},body));
     if(!r.ok){if(!authFail(r)){gErr=r.erreur||"Erreur"}return null}
-    gErr="";G=r;return r}
+    gErr="";G=r;setTimeout(autoSync,50);return r}
   catch(e){gErr="Pas de connexion pour l'instant. Réessaie dans un moment.";return null}
   finally{gBusy=false}
 }
@@ -1312,6 +1313,40 @@ app.addEventListener("keydown",ev=>{if(ev.key==="Enter"){const t=ev.target.close
 {const _rp=renderProf;renderProf=function(){gView?gRender():_rp()}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&gOuvert){gOuvert=null;gMsg=""}});
 
+/* ---------- 1.6 : dossiers créés automatiquement à partir de Gestion ---------- */
+const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+function gSigle(g){const m=String(g.sigle||"").match(/(\d{4})/);return m?SIGLES.find(c=>c.indexOf(m[1])>=0)||null:null}
+const gActif=g=>g.statut!=="retire"&&g.statut!=="termine";
+function gMatch(s){
+  if(!G||!G.eleves)return null;
+  if(s.gid)return G.eleves.find(g=>g.id===s.gid)||null;
+  const c=G.eleves.filter(g=>nrm(g.prenom)===nrm(s.prenom)&&(!s.nom||nrm(g.nom)===nrm(s.nom)));
+  if(c.length!==1)return null;
+  return S.students.some(o=>o!==s&&o.gid===c[0].id)?null:c[0];
+}
+function emailOf(s){if(s.email)return s.email;const g=gMatch(s);return(g&&g.contact&&g.contact.teams)||""}
+function codeUrl(s){const m="Salut "+s.prenom+" ! Voici ton appli MathFAD : "+APP_URL+" Ton code : "+s.code+" (garde-le, il est juste à toi).";return"https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(emailOf(s))+"&message="+encodeURIComponent(m)}
+function sansSigle(){if(!G||!G.eleves)return[];const lies=new Set(S.students.map(s=>{const g=gMatch(s);return g&&g.id}).filter(Boolean));return G.eleves.filter(g=>gActif(g)&&!lies.has(g.id)&&!gSigle(g))}
+let syncing=false;
+function autoSync(){
+  if(MODE!=="prof"||!PW||!loaded||!G||!G.eleves||syncing||Q.length||busy)return;
+  syncing=true;
+  try{
+    const lies=new Set(S.students.map(s=>{const g=gMatch(s);return g&&g.id}).filter(Boolean));
+    const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",ops=[];let n=0,a=0;
+    G.eleves.forEach(g=>{
+      if(!gActif(g)||lies.has(g.id))return;
+      const sg=gSigle(g);if(!sg)return;
+      let code;do{code="";for(let i=0;i<6;i++)code+=A[Math.floor(Math.random()*A.length)]}while(S.students.some(x=>x.code===code));
+      const s=blank({id:"s"+Date.now()+Math.floor(Math.random()*1e4),prenom:g.prenom||g.nom||"Élève",email:"",code,start:iso(new Date()),sigles:[{code:sg,etat:"cours"}]});
+      s.gid=g.id;s.nom=g.nom||"";s.prog[sg]=newProg(iso(new Date()));s.seen.exp.push(sg);
+      S.students.push(s);ops.push({t:"inscrire",eleve:s});lies.add(g.id);n++;
+    });
+    S.students.forEach(s=>{const g=gMatch(s);if(g&&g.statut==="retire"&&!s.archived){s.archived=true;ops.push({t:"archiver",eleve:s.id,on:true});a++}});
+    if(ops.length){ops.forEach(o=>op(o));save();softRender();toast([n?n+" dossier"+(n>1?"s":"")+" créé"+(n>1?"s":""):"",a?a+" élève"+(a>1?"s":"")+" retiré"+(a>1?"s":"")+" archivé"+(a>1?"s":""):""].filter(Boolean).join(" · "))}
+  }finally{syncing=false}
+}
+
 /* ---------- Démarrage ---------- */
 if("serviceWorker" in navigator&&LIVE&&location.protocol==="https:")navigator.serviceWorker.register((window.MATHFAD_PROF?"../":"./")+"sw.js").catch(()=>{});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&LIVE){if(Q.length)flush();else load()}});
@@ -1320,7 +1355,7 @@ setInterval(()=>{if(!LIVE)return;if(Q.length)flush();else if(MODE==="prof"&&docu
 setInterval(()=>{if(LIVE&&Q.length)flush()},20000);
 if(LIVE&&MODE==="eleve"&&S.students.length)loaded=true;
 render();
-if(LIVE)load();
+if(LIVE){load();if(MODE==="prof"&&PW)gLoad()}
 
 </script>
 </body>
