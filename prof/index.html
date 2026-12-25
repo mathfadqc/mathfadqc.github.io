@@ -690,7 +690,7 @@ const TEAMS_MSG=["Salut {p} ! Comment ça va avec tes maths ?","Allo {p} ! Comme
 const RAPPELS=["T'as fait des maths cette semaine ? N'oublie pas de le noter !","Petit rappel : ce que tu fais compte seulement si tu le notes 😉","Une page, dix minutes, un coucou… tout compte. Tu le notes ?","Avant de fermer ta semaine, tu veux inscrire ce que tu as fait ?"];
 const FIER=["J'ai fait plusieurs pages","J'ai compris une notion difficile","Grosse séance de travail","J'ai refait un exercice raté","Autre"];
 
-const VERSION="1.6";
+const VERSION="1.7";
 const API="https://script.google.com/macros/s/AKfycbyYer5yP18I3xuw472DaEzF-x3_q97bh57_Y1smg1BQnZlKvA5J7ezYjr38ajvVLMnG/exec";
 /* Mode : élève (par défaut), prof (#prof ou dossier /prof/), démo (#demo) */
 const MODE=(()=>{const h=location.hash.toLowerCase();if(h==="#demo")return"demo";if(h==="#prof"||window.MATHFAD_PROF)return"prof";if(h==="#eleve")return"eleve";return window.MATHFAD_DEMO?"demo":"eleve"})();
@@ -936,6 +936,7 @@ function celebrateIfNeeded(s){
   const lv=levelOf(s,code),sl=s.seen.lv[code]||0,sv=s.seen.valid[code]||(s.seen.valid[code]=[]);
   const examNew=valid(s,code,"exam")&&!sv.includes("exam");
   const top=examNew?Math.min(lv,8):lv;
+  if(examNew&&sl<8){sv.push("exam");s.seen.lv[code]=9;seenSave(s);return celebrate(badge(9),"Eurêka !",`Tu as conquis l'Olympe de ${short(code)}. Tu es Zeus ! ⚡50`,"Ton Zeus entre dans ton Panthéon, pour toujours.",again)}
   if(top>sl){const n=sl+1;s.seen.lv[code]=n;seenSave(s);return celebrate(badge(n),"Bravo !",`Tu deviens ${TITRES[n][0]}, niveau ${n+1}.`,top>n?"Encore un titre à découvrir…":"",again)}
   const c=COURSES[code];const nv=c&&c.jalons.find(j=>valid(s,code,j.id)&&!sv.includes(j.id)&&j.id!=="exam");
   if(nv){sv.push(nv.id);seenSave(s);return celebrate(`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="45" fill="#1F7A4D"/><path d="M-20 0 L-6 14 L22 -14" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,"Validé par ton prof !",`${nv.t} · ⚡${nv.ecl}`,"",again)}
@@ -972,7 +973,7 @@ function renderListe(){
   <ul class="names">${list.map(s=>{const l=lastActive(s),d=l?daysAgo(l):null,pend=pendingOf(s).length,cc=curCode(s);
     const tags=[cc?`<span class="tag" style="background:${expCol(cc)};color:#fff">${esc(short(cc))}</span>`:"",pend?`<span class="tag dot">${pend} à valider</span>`:"",s.statut==="pause"?`<span class="tag">En pause</span>`:"",s.statut==="attente"?`<span class="tag">En attente</span>`:"",s.archived?`<span class="tag">Archivé</span>`:"",(s.statut==="cours"&&!s.archived&&(d===null||d>=7))?`<span class="tag warn">${d===null?"jamais":d+" j"}</span>`:""].join("");
     return`<li><button class="nm" data-a="ouvrir" data-s="${s.id}"><span class="mini">${badge(levelNow(s))}</span><span class="pn">${esc(s.prenom)}${s.nom?" "+esc(s.nom):""} <span class="stars sm">${stars(s)}</span></span><span class="tags">${tags}</span><span class="chev" aria-hidden="true">›</span></button></li>`}).join("")||`<li class="empty">Personne dans cette liste.</li>`}</ul>
-  <label class="chk"><input type="checkbox" data-a="showarch" ${showArch?"checked":""}> Voir aussi les élèves archivés</label>${sansSigle().length?`<p class="sub" style="margin-top:12px">Pas encore de dossier, faute de sigle dans 🗂 Gestion : ${sansSigle().map(g=>esc(g.prenom+" "+g.nom)).join(", ")}</p>`:""}</section>`;
+  <label class="chk"><input type="checkbox" data-a="showarch" ${showArch?"checked":""}> Voir aussi les élèves archivés</label>${sansSigle().length?`<p class="sub" style="margin-top:12px">Pas encore de dossier, faute de sigle ou de parcours dans 🗂 Gestion : ${sansSigle().map(g=>esc(g.prenom+" "+g.nom)).join(", ")}</p>`:""}</section>`;
   h+=`<section class="card"><h2>Inscrire un élève</h2><p class="sub">L'appli génère son code, tu le lui envoies par Teams</p><form class="form" id="inscr"><label>Prénom<input name="p" required autocomplete="off"></label><label>Adresse scolaire (Teams)<input name="e" type="email" required autocomplete="off"></label><fieldset class="sigs"><legend>Sigles (le premier coché commence)</legend>${SIGLES.map((c,i)=>`<label><input type="checkbox" name="g" value="${c}" ${i===0?"checked":""}> ${c}</label>`).join("")}</fieldset><button class="okbtn" style="min-height:44px">Inscrire</button></form><p id="newcode" class="sub" style="margin-top:10px">${newMsg}</p></section>`;
   h+=`<section class="card"><h2>Le lien à donner aux élèves</h2><p class="sub">Ils l'ouvrent sur leur cell, entrent leur code, puis l'installent sur leur écran d'accueil</p><div class="linkrow"><span class="code">${esc(APP_URL)}</span><button class="smallbtn" data-a="copyLink">Copier</button><button class="smallbtn" data-a="install">📲 Comment installer</button></div></section>`;
   h+=`<p class="foot">${LIVE?"":"Démonstration : les adresses Teams sont fictives. "}MathFAD ${VERSION} · Conçu par Claude Leclerc${MODE==="prof"?` · <button class="lnk" data-a="logout">Se déconnecter</button>`:""}</p></main>`;
@@ -1313,9 +1314,10 @@ app.addEventListener("keydown",ev=>{if(ev.key==="Enter"){const t=ev.target.close
 {const _rp=renderProf;renderProf=function(){gView?gRender():_rp()}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&gOuvert){gOuvert=null;gMsg=""}});
 
-/* ---------- 1.6 : dossiers créés automatiquement à partir de Gestion ---------- */
+/* ---------- 1.7 : dossiers créés automatiquement à partir de Gestion (sigle du prof + parcours Tosca) ---------- */
 const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
-function gSigle(g){const m=String(g.sigle||"").match(/(\d{4})/);return m?SIGLES.find(c=>c.indexOf(m[1])>=0)||null:null}
+const sigOf=t=>{const m=String(t||"").match(/(\d{4})/);return m?SIGLES.find(c=>c.indexOf(m[1])>=0)||null:null};
+function gSigle(g){return sigOf(g.sigle)}
 const gActif=g=>g.statut!=="retire"&&g.statut!=="termine";
 function gMatch(s){
   if(!G||!G.eleves)return null;
@@ -1326,24 +1328,53 @@ function gMatch(s){
 }
 function emailOf(s){if(s.email)return s.email;const g=gMatch(s);return(g&&g.contact&&g.contact.teams)||""}
 function codeUrl(s){const m="Salut "+s.prenom+" ! Voici ton appli MathFAD : "+APP_URL+" Ton code : "+s.code+" (garde-le, il est juste à toi).";return"https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(emailOf(s))+"&message="+encodeURIComponent(m)}
-function sansSigle(){if(!G||!G.eleves)return[];const lies=new Set(S.students.map(s=>{const g=gMatch(s);return g&&g.id}).filter(Boolean));return G.eleves.filter(g=>gActif(g)&&!lies.has(g.id)&&!gSigle(g))}
+/* Parcours visé : séquence Tosca, sigles réussis, sigle en cours (celui du prof d'abord, sauf s'il est déjà réussi) */
+function gPlan(g){
+  const pc=(g.progression&&g.progression.parcours)||{},prof=gSigle(g);
+  const seq=[];(pc.sequence||[]).map(sigOf).forEach(c=>{if(c&&!seq.includes(c))seq.push(c)});
+  if(prof&&!seq.includes(prof))seq.push(prof);
+  if(!seq.length)return null;
+  const ok={};(pc.reussis||[]).forEach(r=>{const c=sigOf(r.sigle);if(c&&seq.includes(c))ok[c]=r.date||null});
+  const dep=sigOf(pc.depart);let cur=null;
+  if(prof&&!(prof in ok))cur=prof;
+  else if(dep&&seq.includes(dep)&&!(dep in ok))cur=dep;
+  else{const i=dep?Math.max(0,seq.indexOf(dep)):0;cur=seq.slice(i).find(c=>!(c in ok))||seq.find(c=>!(c in ok))||null}
+  return{seq,ok,cur,sigles:seq.map(c=>({code:c,etat:c in ok?"reussi":c===cur?"cours":"afaire"}))};
+}
+const vierge=s=>!(s.activity||[]).length&&!(s.mots||[]).length&&Object.values(s.prog||{}).every(p=>!Object.keys(p.steps||{}).length&&!Object.keys(p.jalons||{}).length&&!p.materiel);
+const memes=(a,b)=>a.length===b.length&&a.every((x,i)=>b[i]&&b[i].code===x.code&&b[i].etat===x.etat);
+function sansSigle(){if(!G||!G.eleves)return[];const lies=new Set(S.students.map(s=>{const g=gMatch(s);return g&&g.id}).filter(Boolean));return G.eleves.filter(g=>gActif(g)&&!lies.has(g.id)&&!gPlan(g))}
 let syncing=false;
 function autoSync(){
   if(MODE!=="prof"||!PW||!loaded||!G||!G.eleves||syncing||Q.length||busy)return;
   syncing=true;
   try{
     const lies=new Set(S.students.map(s=>{const g=gMatch(s);return g&&g.id}).filter(Boolean));
-    const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",ops=[];let n=0,a=0;
+    const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",ops=[];let n=0,a=0,m=0;const now=iso(new Date());
     G.eleves.forEach(g=>{
       if(!gActif(g)||lies.has(g.id))return;
-      const sg=gSigle(g);if(!sg)return;
+      const P=gPlan(g);if(!P)return;
       let code;do{code="";for(let i=0;i<6;i++)code+=A[Math.floor(Math.random()*A.length)]}while(S.students.some(x=>x.code===code));
-      const s=blank({id:"s"+Date.now()+Math.floor(Math.random()*1e4),prenom:g.prenom||g.nom||"Élève",email:"",code,start:iso(new Date()),sigles:[{code:sg,etat:"cours"}]});
-      s.gid=g.id;s.nom=g.nom||"";s.prog[sg]=newProg(iso(new Date()));s.seen.exp.push(sg);
+      const s=blank({id:"s"+Date.now()+Math.floor(Math.random()*1e4),prenom:g.prenom||g.nom||"Élève",email:"",code,start:now,sigles:P.sigles});
+      s.gid=g.id;s.nom=g.nom||"";
+      Object.keys(P.ok).forEach(c=>{const d=P.ok[c]?iso(P.ok[c]+"T12:00:00"):now;s.prog[c]={start:d,end:d,materiel:null,steps:{},jalons:{exam:{status:"valide",sent:d,valid:d}}};
+        s.seen.lv[c]=9;s.seen.valid[c]=["exam"];s.seen.exp.push(c)});
+      if(P.cur){s.prog[P.cur]=newProg(now);s.seen.exp.push(P.cur)}else s.statut="attente";
       S.students.push(s);ops.push({t:"inscrire",eleve:s});lies.add(g.id);n++;
     });
-    S.students.forEach(s=>{const g=gMatch(s);if(g&&g.statut==="retire"&&!s.archived){s.archived=true;ops.push({t:"archiver",eleve:s.id,on:true});a++}});
-    if(ops.length){ops.forEach(o=>op(o));save();softRender();toast([n?n+" dossier"+(n>1?"s":"")+" créé"+(n>1?"s":""):"",a?a+" élève"+(a>1?"s":"")+" retiré"+(a>1?"s":"")+" archivé"+(a>1?"s":""):""].filter(Boolean).join(" · "))}
+    S.students.forEach(s=>{
+      const g=gMatch(s);if(!g)return;
+      if(g.statut==="retire"&&!s.archived){s.archived=true;ops.push({t:"archiver",eleve:s.id,on:true});a++;return}
+      if(s.archived||!vierge(s))return;
+      const P=gPlan(g);if(!P||memes(P.sigles,s.sigles))return;
+      /* dossier créé sans parcours (1.6) et jamais touché : on y ajoute les réussites et la séquence */
+      const aRegler=Object.keys(P.ok).filter(c=>!s.sigles.some(x=>x.code===c&&x.etat==="reussi")||!(s.prog[c]&&s.prog[c].jalons&&s.prog[c].jalons.exam));
+      if(aRegler.length)ops.push({t:"sigles",eleve:s.id,sigles:P.seq.map(c=>({code:c,etat:"afaire"}))});
+      aRegler.forEach(c=>{{ops.push({t:"activer",eleve:s.id,code:c});ops.push({t:"valider",eleve:s.id,j:"exam"})}});
+      if(P.cur)ops.push({t:"activer",eleve:s.id,code:P.cur});
+      ops.push({t:"sigles",eleve:s.id,sigles:P.sigles});s.sigles=P.sigles;m++;
+    });
+    if(ops.length){ops.forEach(o=>op(o));save();softRender();toast([n?n+" dossier"+(n>1?"s":"")+" créé"+(n>1?"s":""):"",m?m+" dossier"+(m>1?"s":"")+" complété"+(m>1?"s":""):"",a?a+" élève"+(a>1?"s":"")+" retiré"+(a>1?"s":"")+" archivé"+(a>1?"s":""):""].filter(Boolean).join(" · "))}
   }finally{syncing=false}
 }
 
