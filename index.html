@@ -660,7 +660,7 @@ const TEAMS_MSG=["Salut {p} ! Comment ça va avec tes maths ?","Allo {p} ! Comme
 const RAPPELS=["T'as fait des maths cette semaine ? N'oublie pas de le noter !","Petit rappel : ce que tu fais compte seulement si tu le notes 😉","Une page, dix minutes, un coucou… tout compte. Tu le notes ?","Avant de fermer ta semaine, tu veux inscrire ce que tu as fait ?"];
 const FIER=["J'ai fait plusieurs pages","J'ai compris une notion difficile","Grosse séance de travail","J'ai refait un exercice raté","Autre"];
 
-const VERSION="1.4";
+const VERSION="1.7";
 const API="https://script.google.com/macros/s/AKfycbyYer5yP18I3xuw472DaEzF-x3_q97bh57_Y1smg1BQnZlKvA5J7ezYjr38ajvVLMnG/exec";
 /* Mode : élève (par défaut), prof (#prof ou dossier /prof/), démo (#demo) */
 const MODE=(()=>{const h=location.hash.toLowerCase();if(h==="#demo")return"demo";if(h==="#prof"||window.MATHFAD_PROF)return"prof";if(h==="#eleve")return"eleve";return window.MATHFAD_DEMO?"demo":"eleve"})();
@@ -906,6 +906,7 @@ function celebrateIfNeeded(s){
   const lv=levelOf(s,code),sl=s.seen.lv[code]||0,sv=s.seen.valid[code]||(s.seen.valid[code]=[]);
   const examNew=valid(s,code,"exam")&&!sv.includes("exam");
   const top=examNew?Math.min(lv,8):lv;
+  if(examNew&&sl<8){sv.push("exam");s.seen.lv[code]=9;seenSave(s);return celebrate(badge(9),"Eurêka !",`Tu as conquis l'Olympe de ${short(code)}. Tu es Zeus ! ⚡50`,"Ton Zeus entre dans ton Panthéon, pour toujours.",again)}
   if(top>sl){const n=sl+1;s.seen.lv[code]=n;seenSave(s);return celebrate(badge(n),"Bravo !",`Tu deviens ${TITRES[n][0]}, niveau ${n+1}.`,top>n?"Encore un titre à découvrir…":"",again)}
   const c=COURSES[code];const nv=c&&c.jalons.find(j=>valid(s,code,j.id)&&!sv.includes(j.id)&&j.id!=="exam");
   if(nv){sv.push(nv.id);seenSave(s);return celebrate(`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="45" fill="#1F7A4D"/><path d="M-20 0 L-6 14 L22 -14" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,"Validé par ton prof !",`${nv.t} · ⚡${nv.ecl}`,"",again)}
