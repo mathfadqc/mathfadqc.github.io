@@ -701,7 +701,7 @@ const TEAMS_MSG=["Salut {p} ! Comment ça va avec tes maths ?","Allo {p} ! Comme
 const RAPPELS=["T'as fait des maths cette semaine ? Coche tes cases pour que ça compte !","Petit rappel : chaque case cochée compte 😉","Une page, dix minutes, un coucou… tout compte !","Avant de fermer ta semaine, coche ce que tu as fait ?"];
 const FIER=["J'ai fait plusieurs pages","J'ai compris une notion difficile","Grosse séance de travail","J'ai refait un exercice raté","Autre"];
 
-const VERSION="1.8";
+const VERSION="1.9";
 const API="https://script.google.com/macros/s/AKfycbyYer5yP18I3xuw472DaEzF-x3_q97bh57_Y1smg1BQnZlKvA5J7ezYjr38ajvVLMnG/exec";
 /* Mode : élève (par défaut), prof (#prof ou dossier /prof/), démo (#demo) */
 const MODE=(()=>{const h=location.hash.toLowerCase();if(h==="#demo")return"demo";if(h==="#prof"||window.MATHFAD_PROF)return"prof";if(h==="#eleve")return"eleve";return window.MATHFAD_DEMO?"demo":"eleve"})();
@@ -1021,7 +1021,7 @@ function renderDossier(s){
    ${SIGLES.some(c=>!s.sigles.find(x=>x.code===c))?`<div class="addsig"><select id="addSig" aria-label="Sigle à ajouter"><option value="">Ajouter un sigle…</option>${SIGLES.filter(c=>!s.sigles.find(x=>x.code===c)).map(c=>`<option value="${c}">${esc(c)} · ${esc(COURSES[c].titre)}</option>`).join("")}</select><button class="smallbtn" data-a="ajoutSigle" data-s="${s.id}">Ajouter</button></div>`:""}
    <h3 class="h3">Statut</h3><div class="seg2">${[["cours","En cours"],["attente","En attente du prochain sigle"],["pause","En pause"]].map(([k,t])=>`<button class="${s.statut===k?"on":""}" data-a="statut" data-s="${s.id}" data-k="${k}">${t}</button>`).join("")}</div>
    <p class="sub" style="margin-top:8px">En pause : aucune alerte, série gelée. Tout est conservé.</p>
-   <div class="acts" style="margin-top:10px"><button class="smallbtn" data-a="noter" data-s="${s.id}">Noter une activité pour ${esc(s.prenom)}</button><button class="smallbtn" data-a="arch" data-s="${s.id}">${s.archived?"Réactiver":"Archiver"}</button><button class="smallbtn" data-a="voir" data-s="${s.id}">Voir son appli</button></div></section>`;
+   <div class="acts" style="margin-top:10px"><button class="smallbtn" data-a="noter" data-s="${s.id}">Noter une activité pour ${esc(s.prenom)}</button><button class="smallbtn" data-a="arch" data-s="${s.id}">${s.archived?"Réactiver":"Archiver"}</button>${s.archived?"":`<button class="smallbtn" data-a="recommencer" data-s="${s.id}">↺ Recommencer le dossier</button>`}<button class="smallbtn" data-a="voir" data-s="${s.id}">Voir son appli</button></div></section>`;
   h+=`<section class="card"><h2>Où il en est</h2><p class="sub">${esc(cur||"Aucun sigle en cours")} · ${esc(where(s))}</p>`;
   if(cur&&COURSES[cur]&&s.prog[cur]){const c=COURSES[cur],p=s.prog[cur];c.chapitres.forEach(ch=>{const st=c.steps.filter(x=>x.ch===ch.n),cd=st.filter(x=>p.steps[x.id]).length;h+=`<div style="margin-top:10px"><div class="chrow"><span>Ch. ${ch.n} · ${esc(ch.titre)}</span><small>${cd}/${st.length}</small></div><div class="bar"><i style="width:${Math.round(cd/st.length*100)}%;background:${expCol(cur)}"></i></div></div>`})}
   if(R.length)h+=`<h3 class="h3">Panthéon</h3><div class="panth">${R.map(c=>`<div class="pz-card" style="border-color:${expCol(c)}"><div style="width:44px;height:44px">${badge(9)}</div><b>${esc(short(c))}</b><small>${fmtY(s.prog[c].end)}</small></div>`).join("")}</div>`;
@@ -1088,6 +1088,7 @@ app.addEventListener("click",e=>{
       if(t.dataset.j==="exam"){finishSigle(s,code);const ni=s.sigles.findIndex(x=>x.etat==="afaire");if(ni>=0){startSigle(s,ni);op({t:"activer",eleve:s.id,code:s.sigles[ni].code});msg="Réussi ! "+s.prenom+" part vers "+short(s.sigles[ni].code)+" ⛵"}}
       save();render();toast(msg)}
     else if(a==="coucouTous"){coucouTous()}
+    else if(a==="recommencer"){recommencer(s)}
     else if(a==="react"){const it=s.activity.find(x=>x.id===t.dataset.id);if(it){it.reaction=REACTIONS[+t.dataset.r];op({t:"reagir",eleve:s.id,id:it.id,r:it.reaction});save();render();toast("Réaction envoyée à "+s.prenom)}}
     else if(a==="envoyerMot"){const v=document.getElementById("motTxt").value.trim();if(!v){toast("Écris ton mot d'abord");return}s.mots.push({id:"m"+Date.now(),date:iso(new Date()),text:v,vu:false});op({t:"mot",eleve:s.id,text:v});save();render();toast("Mot envoyé à "+s.prenom+" ✉️")}
     else if(a==="statut"){const k=t.dataset.k;if(k===s.statut)return;
@@ -1136,6 +1137,18 @@ function installAsk(){
   d.innerHTML=`<div class="box"><h2>📲 Mets MathFAD sur ton cell</h2><p class="sub">Installe l'appli sur ton écran d'accueil : elle s'ouvrira d'un seul toucher, comme une vraie appli, et ton code restera mémorisé.</p><div class="row"><button class="ghost" data-x="no">Plus tard</button><button class="big-btn" style="font-size:1rem;min-height:48px;padding:12px" data-x="ok">Montre-moi comment</button></div></div>`;
   d.addEventListener("click",e=>{if(e.target===d||e.target.dataset.x==="no")d.remove();if(e.target.dataset.x==="ok"){d.remove();installPage()}});
   document.body.appendChild(d);
+}
+function recommencer(o){
+  if(!confirm("Recommencer le dossier de "+o.prenom+" ?\n\nToutes ses actions (cases, coucous, questions, envois) repartent à zéro. Ses sigles et ses réussites restent. L'ancien dossier est archivé et "+o.prenom+" reçoit un NOUVEAU code : l'ancien ne fonctionnera plus."))return;
+  const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",now=iso(new Date());let code;
+  do{code="";for(let i=0;i<6;i++)code+=A[Math.floor(Math.random()*A.length)]}while(S.students.some(x=>x.code===code));
+  const n=blank({id:"s"+Date.now()+Math.floor(Math.random()*1e4),prenom:o.prenom,email:o.email||"",code,start:now,sigles:o.sigles.map(x=>({code:x.code,etat:x.etat}))});
+  if(o.gid)n.gid=o.gid;if(o.nom)n.nom=o.nom;
+  n.sigles.filter(x=>x.etat==="reussi").forEach(x=>{const p=o.prog[x.code],d=(p&&p.end)||now;n.prog[x.code]={start:(p&&p.start)||d,end:d,materiel:null,steps:{},jalons:{exam:{status:"valide",sent:d,valid:d}}};n.seen.lv[x.code]=9;n.seen.valid[x.code]=["exam"];n.seen.exp.push(x.code)});
+  const c=n.sigles.find(x=>x.etat==="cours");if(c){n.prog[c.code]=newProg(now);n.seen.exp.push(c.code)}else n.statut="attente";
+  o.archived=true;op({t:"archiver",eleve:o.id,on:true});
+  S.students.push(n);op({t:"inscrire",eleve:n});profSel=n.id;save();render();top0();
+  toast("Dossier neuf pour "+n.prenom+". Nouveau code : "+code);
 }
 function coucouTous(){
   const L=inactifs14();if(!L.length){toast("Aucun élève inactif depuis 14 jours");return}
@@ -1425,7 +1438,7 @@ function autoSync(){
       const g=gMatch(s);if(!g)return;
       if(g.statut==="retire"&&!s.archived){s.archived=true;ops.push({t:"archiver",eleve:s.id,on:true});a++;return}
       if(s.archived||!vierge(s))return;
-      const P=gPlan(g);if(!P||memes(P.sigles,s.sigles))return;
+      const P=gPlan(g);if(!P||memes(P.sigles,s.sigles))return;if(!(s.sigles.length===1&&P.seq.length>1)&&!Object.keys(P.ok).some(c=>!s.sigles.some(x=>x.code===c&&x.etat==="reussi")))return;
       /* dossier créé sans parcours (1.6) et jamais touché : on y ajoute les réussites et la séquence */
       const aRegler=Object.keys(P.ok).filter(c=>!s.sigles.some(x=>x.code===c&&x.etat==="reussi")||!(s.prog[c]&&s.prog[c].jalons&&s.prog[c].jalons.exam));
       if(aRegler.length)ops.push({t:"sigles",eleve:s.id,sigles:P.seq.map(c=>({code:c,etat:"afaire"}))});
