@@ -6,10 +6,10 @@
 <title>MathFAD prof</title>
 <meta name="theme-color" content="#1B2540">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MathFAD">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../icon-192.png">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="MathFAD Prof">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -257,6 +257,17 @@ tr.arch{opacity:.5}
 .gajout{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .gajout input{flex:1;min-width:110px}
 .tbtns{display:flex;flex-direction:column;gap:8px;align-items:flex-end}@media(max-width:640px){.dhead{flex-wrap:wrap}.dhead .tbtns{flex-basis:100%;align-items:stretch}.dhead .tbtns a{text-align:center}}.teamsbtn.alt{background:#fff;color:#4B53BC;border:2px solid #4B53BC}
+.step input:checked+label{opacity:.42}
+a.sec-btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:inherit}
+.ouj{width:100%;margin-top:10px;border:2px solid var(--gold);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;min-height:52px;font-weight:800;font-size:1.02rem}
+.step.flash{animation:fl 1.6s ease 2}@keyframes fl{0%,100%{background:transparent}50%{background:var(--goldsoft)}}
+.names li.arch .nm{opacity:.5;filter:grayscale(1)}
+.back.red{color:#B3261E;font-weight:800;font-size:1.05rem}
+.tag.red{background:#B3261E;color:#fff}
+.inlist{list-style:none;margin:8px 0 0;padding:0}.inlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.inlist li.fait{opacity:.5}
+.keep{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:.9rem}
+@media(max-width:640px){.names .nm{display:grid;grid-template-columns:38px 1fr auto;column-gap:12px;row-gap:6px}.names .mini{grid-row:1/span 2}.names .pn{grid-column:2}.names .chev{grid-column:3;grid-row:1/span 2}.names .tags{grid-column:2;grid-row:2;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -687,10 +698,10 @@ Object.entries(COURSES).forEach(([code,c])=>{
 const TITRES=[["Argonaute",0],["Héros",.06],["Demi-dieu",.15],["Muse",.27],["Titan",.40],["Hermès",.53],["Apollon",.66],["Athéna",.79],["Poséidon",.92],["Zeus",1]];
 const REACTIONS=["👍 Vu !","💪 Lâche pas !","🔥 Belle semaine !","🎯 Bravo pour l'examen !","🙌 Content d'avoir de tes nouvelles","💬 Je t'écris sur Teams"];
 const TEAMS_MSG=["Salut {p} ! Comment ça va avec tes maths ?","Allo {p} ! Comment ça avance de ton côté ?","Salut {p} ! Je prenais de tes nouvelles. Comment ça se passe avec tes maths ?","Allo {p} ! Ça va bien ? Où en es-tu dans ton cahier ?","Bonjour {p} ! Comment ça se passe avec ton cours ?"];
-const RAPPELS=["T'as fait des maths cette semaine ? N'oublie pas de le noter !","Petit rappel : ce que tu fais compte seulement si tu le notes 😉","Une page, dix minutes, un coucou… tout compte. Tu le notes ?","Avant de fermer ta semaine, tu veux inscrire ce que tu as fait ?"];
+const RAPPELS=["T'as fait des maths cette semaine ? Coche tes cases pour que ça compte !","Petit rappel : chaque case cochée compte 😉","Une page, dix minutes, un coucou… tout compte !","Avant de fermer ta semaine, coche ce que tu as fait ?"];
 const FIER=["J'ai fait plusieurs pages","J'ai compris une notion difficile","Grosse séance de travail","J'ai refait un exercice raté","Autre"];
 
-const VERSION="1.7";
+const VERSION="1.8";
 const API="https://script.google.com/macros/s/AKfycbyYer5yP18I3xuw472DaEzF-x3_q97bh57_Y1smg1BQnZlKvA5J7ezYjr38ajvVLMnG/exec";
 /* Mode : élève (par défaut), prof (#prof ou dossier /prof/), démo (#demo) */
 const MODE=(()=>{const h=location.hash.toLowerCase();if(h==="#demo")return"demo";if(h==="#prof"||window.MATHFAD_PROF)return"prof";if(h==="#eleve")return"eleve";return window.MATHFAD_DEMO?"demo":"eleve"})();
@@ -759,19 +770,21 @@ const reussis=s=>s.sigles.filter(x=>x.etat==="reussi"&&s.prog[x.code]).map(x=>x.
 const dispCode=s=>curCode(s)||reussis(s).slice(-1)[0]||s.sigles[0].code;
 const inPause=(s,w)=>{const a=wStart(w),b=new Date(a.getTime()+7*DAY-1);return(s.pauses||[]).some(p=>new Date(p.start)<=b&&(!p.end||new Date(p.end)>=a))};
 function progDates(p){const o=Object.values(p.steps);Object.values(p.jalons).forEach(j=>j.sent&&o.push(j.sent));if(p.materiel)o.push(p.materiel);return o}
-function allDates(s){let o=s.activity.map(a=>a.date);Object.values(s.prog).forEach(p=>o=o.concat(progDates(p)));return o}
+function allDates(s){const d0=wStart(new Date(s.start));let o=s.activity.map(a=>a.date);Object.values(s.prog).forEach(p=>{if(p.jalons.exam&&p.jalons.exam.status==="valide"&&!Object.keys(p.steps).length&&!p.materiel)return;o=o.concat(progDates(p))});return o.filter(d=>new Date(d)>=d0)}
 function weekSet(s){return new Set(allDates(s).map(wKey))}
 function lastActive(s){const a=allDates(s).map(d=>+new Date(d));return a.length?new Date(Math.max(...a)):null}
 function weeksIn(s,code){const p=s.prog[code];if(!p)return 0;const a=new Date(p.start),b=p.end?new Date(p.end):new Date(8.64e15);
   const ds=s.activity.map(x=>x.date).filter(d=>{const t=new Date(d);return t>=a&&t<=b}).concat(progDates(p));return new Set(ds.map(wKey)).size}
 const valid=(s,code,k)=>{const p=s.prog[code];return!!(p&&p.jalons[k]&&p.jalons[k].status==="valide")};
+function socialPts(s,code){const p=s.prog[code];if(!p)return 0;const a=new Date(p.start),b=p.end?new Date(p.end):new Date(8.64e15),k={};
+  s.activity.forEach(x=>{const t=new Date(x.date);if(t<a||t>b)return;const kd=kindOf(x);if(kd==="coucou"||kd==="question")k[kd+wKey(x.date)]=1});return Object.keys(k).length}
 function expPts(s,code){const c=COURSES[code],p=s.prog[code];if(!c||!p)return 0;
-  let n=Object.keys(p.steps).length;c.jalons.forEach(j=>{if(valid(s,code,j.id))n+=j.pts});
+  let n=Object.keys(p.steps).length+socialPts(s,code);c.jalons.forEach(j=>{if(valid(s,code,j.id))n+=j.pts});
   return n+Math.min(weeksIn(s,code)*3,Math.round(c.base*.3))}
 function levelOf(s,code){
   if(!code||!COURSES[code]||!s.prog[code])return 0;
   if(valid(s,code,"exam"))return 9;
-  const r=expPts(s,code)/COURSES[code].base;let l=0;for(let i=0;i<9;i++)if(r>=TITRES[i][1])l=i;return l}
+  const pt=expPts(s,code),r=pt/COURSES[code].base;let l=0;for(let i=0;i<9;i++)if(r>=TITRES[i][1])l=i;if(l===0&&pt>=1)l=1;return l}
 const levelNow=s=>levelOf(s,dispCode(s));
 function nextRatio(s,code){const l=levelOf(s,code);if(l>=8)return null;const r=expPts(s,code)/COURSES[code].base;return Math.max(0,Math.min(1,(r-TITRES[l][1])/(TITRES[l+1][1]-TITRES[l][1])))}
 function series(s){
@@ -787,7 +800,7 @@ function eclairs(s){
   let e=0;Object.entries(s.prog).forEach(([code,p])=>{const c=COURSES[code];e+=(p.materiel?2:0)+Object.keys(p.steps).length;if(c)c.jalons.forEach(j=>{if(valid(s,code,j.id))e+=j.ecl})});
   const byWeek={};let first=true;
   s.activity.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(a=>{const k=wKey(a.date);byWeek[k]=byWeek[k]||{c:0,f:0};
-    if(a.type==="coucou"){if(first){e+=5;first=false;byWeek[k].c=1}else if(byWeek[k].c<1){e+=1;byWeek[k].c++}}
+    if(a.type==="coucou"&&kindOf(a)!=="examen"){if(first){e+=5;first=false;byWeek[k].c=1}else if(byWeek[k].c<1){e+=1;byWeek[k].c++}}
     if(a.type==="fier"&&byWeek[k].f<3){e+=2;byWeek[k].f++}});
   return e;
 }
@@ -799,11 +812,14 @@ function where(s){
   const j=c.jalons.find(j=>!valid(s,code,j.id));return j?j.t:"";
 }
 function trophies(s){
-  const hasC=s.activity.some(a=>a.type==="coucou"),R=reussis(s).length,anyCh=Object.keys(s.prog).some(c=>chapterDone(s,c,1));
+  const hasC=s.activity.some(isContact),R=reussis(s).length,anyCh=Object.keys(s.prog).some(c=>chapterDone(s,c,1));
   return[["🤝","Premier contact",hasC],["🚀","Première semaine",weekSet(s).size>=1],["🔗","4 semaines de suite",maxStreak(s)>=4],["🏛️","10 semaines actives",weekSet(s).size>=10],["🌅","Retour après une pause",hadReturn(s)],["📘","Premier chapitre terminé",anyCh],["🏆","Premier sigle réussi",R>=1],["⛵","Deuxième expédition",Object.keys(s.prog).length>=2],["👑","Deux sigles réussis",R>=2]];
 }
+function lastAction(s){const a=s.activity.filter(x=>x.type!=="coucou"||kindOf(x)!=="examen").map(x=>+new Date(x.date));Object.values(s.prog).forEach(p=>Object.values(p.steps).forEach(d=>a.push(+new Date(d))));return a.length?new Date(Math.max(...a)):null}
+function examReady(s){const c=curCode(s),p=c&&s.prog[c];if(!p||valid(s,c,"exam"))return null;const x=s.activity.filter(a=>kindOf(a)==="examen"&&new Date(a.date)>=new Date(p.start)).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];return x?x.date:null}
+const nextSigle=s=>s.sigles.find(x=>x.etat==="afaire")||null;
 const pendingOf=s=>{const code=curCode(s)||dispCode(s),c=COURSES[code];return c?c.jalons.filter(j=>{const p=s.prog[code];return p&&p.jalons[j.id]&&p.jalons[j.id].status==="envoye"}):[]};
-const needsWord=s=>{if(s.archived||s.statut!=="cours")return false;const l=lastActive(s);return!l||daysAgo(l)>=7};
+const needsWord=s=>{if(s.archived||s.statut!=="cours")return false;const l=lastActive(s);return daysAgo(l||s.start)>=7};
 
 /* ---------- Emblèmes ---------- */
 const COL=[["#DFF1F4","#1F7A8C","#0E4A55"],["#F8E3DC","#B5452B","#6E2414"],["#ECF2D6","#7A9A1E","#3F5410"],["#EFE6F7","#7B4FA0","#45286A"],["#F1E7DA","#8A6A45","#4E3A22"],["#E1EEFA","#2F80C8","#164A7A"],["#FDEFD9","#E08A1E","#8A4A06"],["#DDF1E7","#2E7D5B","#15513A"],["#DCE6F7","#1E4FA0","#0F2D63"],["#1F2A44","#C9A227","#FFD84D"]];
@@ -834,7 +850,7 @@ let S=null;
 if(!LIVE){try{S=JSON.parse(ls.get(KEY))}catch(e){}if(!S||!S.students||S.v!==VERSION)S=seed()}
 else if(MODE==="eleve"){let c=null;try{c=JSON.parse(ls.get(KEY+"-cache"))}catch(e){}S={v:VERSION,students:c?[c]:[]}}
 else S={v:VERSION,students:[]};
-let CODE=MODE==="eleve"?ls.get("mathfad-code"):null,PW=MODE==="prof"?ss.get("mathfad-pw"):null;
+let CODE=MODE==="eleve"?ls.get("mathfad-code"):null,PW=MODE==="prof"?(ss.get("mathfad-pw")||ls.get("mathfad-pw-garde")):null;
 let newMsg="",loaded=false,loadErr="",preview=null;
 let view=MODE==="prof"?"prof":"eleve",curId=S.students[0]?S.students[0].id:null,profSel=null,filter="tous",showArch=false,big=false;
 big=ls.get("mathfad-big")==="1";
@@ -847,7 +863,12 @@ function resume(s){if(s.statut==="pause"){const p=s.pauses.find(p=>!p.end);if(p)
 function addAct(s,type,text){resume(s);s.activity.push({id:"a"+Date.now()+Math.random().toString(36).slice(2,6),date:iso(new Date()),type,text:text||null,reaction:null})}
 const teamsUrl=s=>{const m=TEAMS_MSG[Math.floor(Math.random()*TEAMS_MSG.length)].replace("{p}",s.prenom);return"https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(emailOf(s))+"&message="+encodeURIComponent(m)};
 const profTeams="https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(PROF_EMAIL);
-const LAB={maths:"J'ai fait mes maths",coucou:"Coucou au prof",fier:"Je suis fier de moi",mot:"Mot de ton prof"};
+const LAB={maths:"J'ai fait mes maths",coucou:"Coucou au prof",fier:"Je suis fier de moi",mot:"Mot de ton prof",question:"Question au prof (Teams)",examen:"Prêt pour l'examen 🎓"};
+const Q_TXT="❓ Question au prof sur Teams",EX_TXT="🎓 Je suis prêt pour mon examen";
+const kindOf=a=>a.type==="coucou"&&a.text===Q_TXT?"question":a.type==="coucou"&&a.text===EX_TXT?"examen":a.type;
+const labOf=a=>LAB[kindOf(a)]||a.type;
+const txtOf=a=>{const k=kindOf(a);return k==="question"||k==="examen"?null:a.text};
+const isContact=a=>a.type==="coucou"&&kindOf(a)!=="examen";
 
 /* ---------- Vue élève ---------- */
 function renderEleve(){
@@ -857,7 +878,7 @@ function renderEleve(){
   const todayDone=s.activity.some(a=>a.type==="maths"&&new Date(a.date).toDateString()===new Date().toDateString());
   const isSat=new Date().getDay()===6;
   const rap=(thisWeek||s.statut!=="cours")?"":(isSat?"Dernière journée de la semaine ! Un petit coucou suffit pour garder ta série 🔥":RAPPELS[new Date().getDate()%RAPPELS.length]);
-  const serTxt=ser.state==="pause"?"En pause":"🔥 "+ser.n,serLab=ser.state==="gel"?"série gelée":ser.state==="pause"?"série":"sem. de suite";
+  const serTxt=ser.state==="pause"?"🔥 0":"🔥 "+ser.n,serLab=ser.state==="gel"?"série gelée":"sem. de suite";
   const nExp=Object.keys(s.prog).length;
   let h=`<header class="hero" style="background:${expCol(code)}"><div class="in">
    <div class="brand"><div>Math<span>FAD</span><small>${cur?`Expédition ${nExp} · ${esc(short(cur))}`:"Entre deux expéditions"}</small></div><button class="iconbtn" data-a="big" aria-label="Changer la taille du texte">${big?"A−":"A+"}</button></div>
@@ -867,11 +888,10 @@ function renderEleve(){
   const mot=s.mots.filter(m=>!m.vu).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
   if(mot)h+=`<section class="mot" aria-label="Un mot de ton prof"><div class="mot-h">✉️ Un mot de ton prof <span>${rel(mot.date)}</span></div><p>${esc(mot.text)}</p><div class="mot-b"><button class="okbtn" data-a="pouce" data-m="${esc(mot.id)}">👍</button><a class="teamsbtn" href="${esc(profTeams)}">Répondre à ton prof sur Teams</a></div></section>`;
   if(s.statut==="pause")h+=`<div class="info">Ton parcours est en pause. Tout t'attend : ton titre, tes trophées et ta série 🔥 sont gelés. Reviens quand tu veux.</div>`;
-  if(s.statut==="attente")h+=`<div class="info">🏆 Tu as conquis l'Olympe de ${esc(short(code))} ! Ta prochaine expédition commencera dès que tu recevras ton matériel.</div>`;
+  if(s.statut==="attente"){const nx=nextSigle(s);h+=`<div class="info">🏆 Tu as conquis l'Olympe de ${esc(short(code))} !${nx?` Prochaine expédition : <b>${esc(short(nx.code))}</b>${COURSES[nx.code]?" · "+esc(COURSES[nx.code].titre):""}. Ton prof la lance très bientôt.`:" Ta prochaine expédition commencera dès que tu recevras ton matériel."}</div>`}
   if(rap)h+=`<div class="rappel" role="status">${esc(rap)}</div>`;
-  h+=`<section class="card" aria-label="Noter ma semaine"><button class="big-btn" data-a="maths">J'ai fait mes maths ✅</button>
-   ${todayDone?`<div class="done-today">Noté pour aujourd'hui. Bravo !</div>`:""}
-   <div class="two"><button class="sec-btn" data-a="coucou">👋 Coucou au prof</button><button class="sec-btn" data-a="fier">⭐ Je suis fier de moi</button></div></section>`;
+  h+=`<section class="card" aria-label="Écrire à ton prof"><div class="two" style="margin-top:0"><button class="sec-btn" data-a="coucou">👋 Coucou au prof</button><a class="sec-btn" data-a="question" href="${esc(profTeams)}" target="_blank" rel="noopener">❓ Poser une question au prof</a></div>
+   ${cur&&COURSES[cur]&&s.prog[cur]?`<button class="ouj" data-a="oujensuis">📍 Où j'en suis</button>`:""}</section>`;
   h+=`<section class="card"><h2>Ta montée vers l'Olympe${cur?" de "+esc(short(cur)):""}</h2>`;
   if(lv===9)h+=`<p class="sub">Tu règnes sur l'Olympe de ${esc(short(code))} !</p>`;
   else if(lv===8)h+=`<p class="sub">Zeus t'attend au sommet : il se débloque quand tu réussis ton examen.</p>`;
@@ -882,14 +902,15 @@ function renderEleve(){
   if(R.length)h+=`<section class="card"><h2>Ton Panthéon</h2><p class="sub">Chaque Olympe conquis reste à toi pour toujours</p><div class="panth">${R.map(c=>`<div class="pz-card" style="border-color:${expCol(c)}"><div style="width:56px;height:56px">${badge(9)}</div><b>Zeus de ${esc(short(c))}</b><small>${esc(COURSES[c]?COURSES[c].titre:"")}</small><small>${fmtY(s.prog[c].end)}</small></div>`).join("")}</div></section>`;
   h+=`<section class="card"><h2>Ta ligne du temps</h2><p class="sub">Depuis le ${fmt(s.start)}, une case par semaine</p><div class="weeks">`;
   weekWalk(s,(on,pz,w)=>{const now=wKey(w)===wKey(today());h+=`<span class="wk ${on?"on":pz?"pz":""} ${now?"now":""}" title="Semaine du ${fmt(w)}${on?", active":pz?", en pause":""}"></span>`});
-  h+=`</div><div class="legend"><span>Semaine active</span><span class="off">Pas encore</span>${(s.pauses||[]).length?`<span class="pzl">En pause</span>`:""}</div></section>`;
+  h+=`</div>${wk.size?"":`<p class="sub" style="margin-top:8px">Ta première semaine commence ici : coche ta première case !</p>`}<div class="legend"><span>Semaine active</span><span class="off">Pas encore</span>${(s.pauses||[]).length?`<span class="pzl">En pause</span>`:""}</div></section>`;
   h+=parcoursHtml(s);
   h+=`<section class="card"><h2>Tes trophées</h2><div class="troph">${trophies(s).map(([e,t,ok])=>`<div class="tr ${ok?"":"off"}"><span class="e" aria-hidden="true">${e}</span>${esc(t)}</div>`).join("")}</div></section>`;
   const acts=s.activity.map(a=>Object.assign({},a)).concat(s.mots.map(m=>({id:m.id,date:m.date,type:"mot",text:m.text}))).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
-  h+=`<section class="card"><h2>Ton activité</h2><ul class="feed">${acts.map(a=>`<li class="${a.type==="mot"?"fmot":""}"><div><div><b>${esc(LAB[a.type]||a.type)}</b>${a.text?` · ${esc(a.text)}`:""}</div>${a.reaction?`<span class="react">Ton prof : ${esc(a.reaction)}</span>`:""}</div><span class="when">${rel(a.date)}</span></li>`).join("")||`<li class="empty">Rien encore. Ton premier coucou t'attend !</li>`}</ul></section>`;
+  h+=`<section class="card"><h2>Ton activité</h2><ul class="feed">${acts.map(a=>`<li class="${a.type==="mot"?"fmot":""}"><div><div><b>${esc(labOf(a))}</b>${txtOf(a)?` · ${esc(txtOf(a))}`:""}</div>${a.reaction?`<span class="react">Ton prof : ${esc(a.reaction)}</span>`:""}</div><span class="when">${rel(a.date)}</span></li>`).join("")||`<li class="empty">Rien encore. Ton premier coucou t'attend !</li>`}</ul></section>`;
   h+=`<section class="card"><h2>Fiches</h2><div class="fiches">${cur&&COURSES[cur]&&COURSES[cur].annexe?`<button data-a="fiche" data-f="annexe">📄 Annexe : propriétés des fonctions</button>`:""}<button data-a="fiche" data-f="aide">📝 Aide-mémoire : les règles</button></div></section>`;
   h+=`<section class="card"><h2>Ton appli</h2><div class="fiches"><button data-a="install">📲 Installer MathFAD sur ton cell</button></div></section>`;
-  h+=`<p class="foot">MathFAD ${VERSION} · Conçu par Claude Leclerc${MODE==="eleve"&&!preview?` · <button class="lnk" data-a="changeCode">Changer de code</button>`:""}</p></main>`;
+  h+=`<p class="foot">MathFAD ${VERSION} · Conçu par Claude Leclerc${MODE==="eleve"&&!preview?` · <button class="lnk" data-a="changeCode">Se déconnecter</button>`:""}</p></main>`;
+  setTimeout(()=>installAsk(),700);
   app.innerHTML=(preview?`<div class="pvbar"><span>Aperçu de l'appli de ${esc(s.prenom)}</span><button data-a="finPreview">‹ Retour au dossier</button></div>`:"")+netBar()+h;
   celebrateIfNeeded(s);
 }
@@ -897,13 +918,13 @@ function parcoursHtml(s){
   const cur=curCode(s);
   let h=`<section class="card"><h2>Ton parcours</h2>`;
   h+=`<div class="sigrow">${s.sigles.filter(x=>x.etat!=="afaire"||true).map(x=>`<span class="sig ${x.etat}" style="${x.etat!=="afaire"?`border-color:${expCol(x.code)}`:""}">${esc(short(x.code))} <small>${x.etat==="reussi"?"Réussi 🏆":x.etat==="cours"?"En cours":"À venir"}</small></span>`).join("")}</div>`;
-  if(!cur){h+=`<p class="sub" style="margin-top:10px">Ta prochaine expédition s'affichera ici quand ton prof l'activera.</p></section>`;return h}
+  if(!cur){const nx=nextSigle(s);h+=`<p class="sub" style="margin-top:10px">${nx?`Prochaine expédition : <b>${esc(short(nx.code))}</b>${COURSES[nx.code]?" · "+esc(COURSES[nx.code].titre):""}. Ton prof la lance très bientôt.`:"Ta prochaine expédition s'affichera ici quand ton prof l'activera."}</p></section>`;return h}
   const c=COURSES[cur],p=s.prog[cur];
   if(!c||!p){h+=`<p class="sub" style="margin-top:10px">${esc(cur)} : la feuille de route interactive sera ajoutée bientôt.</p></section>`;return h}
   const done=Object.keys(p.steps).length;
   h+=`<p class="sub" style="margin-top:10px">${esc(cur)} ${esc(c.titre)} · ${done} étapes faites</p>`;
   h+=`<div class="jal"><div><div class="t">J'ai reçu mon matériel</div></div>${p.materiel?`<span class="pill ok">Fait ✅ ⚡2</span>`:`<button class="smallbtn" data-a="materiel">C'est fait</button>`}</div>`;
-  if(!reussis(s).length){const hasC=s.activity.some(a=>a.type==="coucou");h+=`<div class="jal"><div><div class="t">Premier coucou à mon prof</div></div>${hasC?`<span class="pill ok">Fait ✅ ⚡5</span>`:`<button class="smallbtn" data-a="coucou">Envoyer</button>`}</div>`}
+  if(!reussis(s).length){const hasC=s.activity.some(isContact);h+=`<div class="jal"><div><div class="t">Premier coucou à mon prof</div></div>${hasC?`<span class="pill ok">Fait ✅ ⚡5</span>`:`<button class="smallbtn" data-a="coucou">Envoyer</button>`}</div>`}
   c.chapitres.forEach(ch=>{
     const st=c.steps.filter(x=>x.ch===ch.n),cd=st.filter(x=>p.steps[x.id]).length;
     const open=cd>0&&cd<st.length||(ch.n===1&&cd===0)||(cd===st.length&&c.jalons.some(j=>j.ch===ch.n&&!valid(s,cur,j.id)));
@@ -918,8 +939,13 @@ function parcoursHtml(s){
     h+=`</div></details>`;
   });
   h+=`<h3 style="margin:16px 0 0;font-size:.95rem">Vers l'examen</h3>`;
-  c.jalons.filter(j=>j.ch===99).forEach(j=>h+=jalonHtml(s,cur,j));
+  c.jalons.filter(j=>j.ch===99).forEach(j=>{if(j.id==="exam")h+=pretExamHtml(s,cur);h+=jalonHtml(s,cur,j)});
   return h+`</section>`;
+}
+function pretExamHtml(s,code){
+  const p=s.prog[code],pt=p&&p.jalons.pretest;if(!pt||!(pt.status==="envoye"||pt.status==="valide")||valid(s,code,"exam"))return"";
+  const d=examReady(s);
+  return`<div class="jal"><div><div class="t">Je suis prêt pour mon examen</div><div class="d">Ton prof reçoit l'avis et demande ton examen</div></div>${d?`<span class="pill ok">Ton prof est avisé ✅</span>`:`<button class="smallbtn" data-a="pretExam">Je suis prêt</button>`}</div>`;
 }
 function jalonHtml(s,code,j){
   const st=s.prog[code].jalons[j.id];let r;
@@ -959,20 +985,20 @@ function sheet(inner,onOk,okLabel){
 function renderProf(){profSel?renderDossier(stu(profSel)):renderListe()}
 function renderListe(){
   const act=S.students.filter(s=>!s.archived);
-  const nPend=act.reduce((n,s)=>n+pendingOf(s).length,0);
+  const nPend=act.reduce((n,s)=>n+pendingOf(s).length+(examReady(s)?1:0),0);
   const actWeek=act.filter(s=>weekSet(s).has(wKey(today())));
   const quiet=act.filter(needsWord);
   const kp=(f,n,t)=>`<button class="kpi ${filter===f?"on":""}" data-a="filter" data-f="${f}" aria-pressed="${filter===f}"><b>${n}</b><span>${t}</span></button>`;
   let h=`<main class="wide"><div class="phead"><div><h1>Math<span style="color:var(--gold)">FAD</span> · vue prof</h1><p>${new Date().toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"})}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="smallbtn" data-g="ouvrirG">🗂 Gestion</button>${LIVE?`<button class="smallbtn" data-a="rafraichir">↻ Actualiser</button>`:""}</div></div>
-  <div class="kpis">${kp("tous",act.length,"élèves au dossier")}${kp("semaine",actWeek.length,"actifs cette semaine")}${kp("valider",nPend,"à valider")}${kp("mot",quiet.length,"auraient besoin d'un petit mot")}</div>`;
+  ${inactifs14().length?`<p style="margin:0 0 10px"><button class="smallbtn" data-a="coucouTous">👋 Coucou aux ${inactifs14().length} inactifs (14 j et plus)</button></p>`:""}<div class="kpis">${kp("tous",act.length,"élèves au dossier")}${kp("semaine",actWeek.length,"actifs cette semaine")}${kp("valider",nPend,"à valider")}${kp("mot",quiet.length,"auraient besoin d'un petit mot")}</div>`;
   let list=showArch?S.students.slice():act;
   const titles={tous:"Tes élèves",semaine:"Actifs cette semaine",valider:"Ont quelque chose à valider",mot:"Auraient besoin d'un petit mot"};
-  if(filter==="semaine")list=actWeek;else if(filter==="valider")list=act.filter(s=>pendingOf(s).length);else if(filter==="mot")list=quiet;
+  if(filter==="semaine")list=actWeek;else if(filter==="valider")list=act.filter(s=>pendingOf(s).length||examReady(s));else if(filter==="mot")list=quiet;
   list=list.slice().sort((a,b)=>a.prenom.localeCompare(b.prenom,"fr"));
   h+=`<section class="card"><div class="lhead"><h2>${titles[filter]}</h2>${filter!=="tous"?`<button class="lnk" data-a="filter" data-f="tous">Voir tous</button>`:""}</div>
-  <ul class="names">${list.map(s=>{const l=lastActive(s),d=l?daysAgo(l):null,pend=pendingOf(s).length,cc=curCode(s);
-    const tags=[cc?`<span class="tag" style="background:${expCol(cc)};color:#fff">${esc(short(cc))}</span>`:"",pend?`<span class="tag dot">${pend} à valider</span>`:"",s.statut==="pause"?`<span class="tag">En pause</span>`:"",s.statut==="attente"?`<span class="tag">En attente</span>`:"",s.archived?`<span class="tag">Archivé</span>`:"",(s.statut==="cours"&&!s.archived&&(d===null||d>=7))?`<span class="tag warn">${d===null?"jamais":d+" j"}</span>`:""].join("");
-    return`<li><button class="nm" data-a="ouvrir" data-s="${s.id}"><span class="mini">${badge(levelNow(s))}</span><span class="pn">${esc(s.prenom)}${s.nom?" "+esc(s.nom):""} <span class="stars sm">${stars(s)}</span></span><span class="tags">${tags}</span><span class="chev" aria-hidden="true">›</span></button></li>`}).join("")||`<li class="empty">Personne dans cette liste.</li>`}</ul>
+  <ul class="names">${list.map(s=>{const l=lastActive(s),d=daysAgo(l||s.start),jam=!l,pend=pendingOf(s).length,cc=curCode(s);
+    const tags=[cc?`<span class="tag" style="background:${expCol(cc)};color:#fff">${esc(short(cc))}</span>`:"",pend?`<span class="tag dot">${pend} à valider</span>`:"",examReady(s)?`<span class="tag dot">🎓 Prêt pour l'examen</span>`:"",s.statut==="pause"?`<span class="tag">En pause</span>`:"",s.statut==="attente"?`<span class="tag">En attente</span>`:"",s.archived?`<span class="tag">Archivé</span>`:"",(s.statut==="cours"&&!s.archived&&d>=7)?`<span class="tag ${d>=14?"red":"warn"}">${jam?"jamais actif":d>=14?"💤 "+d+" j":d+" j"}</span>`:""].join("");
+    return`<li class="${s.archived?"arch":""}"><button class="nm" data-a="ouvrir" data-s="${s.id}"><span class="mini">${badge(levelNow(s))}</span><span class="pn">${esc(s.prenom)}${s.nom?" "+esc(s.nom):""} <span class="stars sm">${stars(s)}</span></span><span class="tags">${tags}</span><span class="chev" aria-hidden="true">›</span></button></li>`}).join("")||`<li class="empty">Personne dans cette liste.</li>`}</ul>
   <label class="chk"><input type="checkbox" data-a="showarch" ${showArch?"checked":""}> Voir aussi les élèves archivés</label>${sansSigle().length?`<p class="sub" style="margin-top:12px">Pas encore de dossier, faute de sigle ou de parcours dans 🗂 Gestion : ${sansSigle().map(g=>esc(g.prenom+" "+g.nom)).join(", ")}</p>`:""}</section>`;
   h+=`<section class="card"><h2>Inscrire un élève</h2><p class="sub">L'appli génère son code, tu le lui envoies par Teams</p><form class="form" id="inscr"><label>Prénom<input name="p" required autocomplete="off"></label><label>Adresse scolaire (Teams)<input name="e" type="email" required autocomplete="off"></label><fieldset class="sigs"><legend>Sigles (le premier coché commence)</legend>${SIGLES.map((c,i)=>`<label><input type="checkbox" name="g" value="${c}" ${i===0?"checked":""}> ${c}</label>`).join("")}</fieldset><button class="okbtn" style="min-height:44px">Inscrire</button></form><p id="newcode" class="sub" style="margin-top:10px">${newMsg}</p></section>`;
   h+=`<section class="card"><h2>Le lien à donner aux élèves</h2><p class="sub">Ils l'ouvrent sur leur cell, entrent leur code, puis l'installent sur leur écran d'accueil</p><div class="linkrow"><span class="code">${esc(APP_URL)}</span><button class="smallbtn" data-a="copyLink">Copier</button><button class="smallbtn" data-a="install">📲 Comment installer</button></div></section>`;
@@ -981,13 +1007,15 @@ function renderListe(){
 }
 function renderDossier(s){
   const code=dispCode(s),cur=curCode(s),lv=levelOf(s,code),ser=series(s),wk=weekSet(s),l=lastActive(s),pend=pendingOf(s),R=reussis(s);
-  let h=`<main class="wide"><button class="back" data-a="retour">‹ Tous les élèves</button>
+  const la=lastAction(s);
+  let h=`<main class="wide"><button class="back red" data-a="retour">‹ Tous les élèves</button>
   <div class="dhead"><div style="width:68px;height:68px;flex:none">${badge(lv)}</div><div style="flex:1"><h1>${esc(s.prenom)}${s.nom?" "+esc(s.nom):""} <span class="stars" style="color:var(--gold)">${stars(s)}</span></h1><p>${esc(TITRES[lv][0])} · niveau ${lv+1}${cur?" · "+esc(short(cur)):""} · code <span class="code">${esc(s.code)}</span></p></div>${emailOf(s)?`<div class="tbtns"><a class="teamsbtn" href="${esc(teamsUrl(s))}">Écrire sur Teams ↗</a><a class="teamsbtn alt" href="${esc(codeUrl(s))}">Envoyer son lien et son code ↗</a></div>`:`<p class="sub" style="max-width:220px">Adresse Teams pas encore trouvée. Claude la cherche chaque matin.</p>`}</div>
-  <div class="kpis"><div class="kpi"><b>${wk.size}</b><span>semaines actives</span></div><div class="kpi"><b>${ser.state==="pause"?"En pause":"🔥 "+ser.n}</b><span>${ser.state==="gel"?"série gelée":"série"}</span></div><div class="kpi"><b>⚡ ${eclairs(s)}</b><span>éclairs</span></div><div class="kpi"><b>${l?rel(l):"aucune"}</b><span>dernière activité</span></div></div>
+  <div class="kpis"><div class="kpi"><b>${wk.size}</b><span>semaines actives</span></div><div class="kpi"><b>${ser.state==="pause"?"En pause":"🔥 "+ser.n}</b><span>${ser.state==="gel"?"série gelée":"série"}</span></div><div class="kpi"><b>⚡ ${eclairs(s)}</b><span>éclairs</span></div><div class="kpi"><b>${la?fmt(la):"aucune"}</b><span>dernière action${la?" · "+rel(la):""}</span></div></div>
   <div class="pgrid">`;
   h+=`<section class="card"><h2>Un petit mot pour ${esc(s.prenom)}</h2><p class="sub">Il le verra en haut de son appli, avec un bouton 👍 ou « Répondre sur Teams »</p><textarea id="motTxt" class="ta" placeholder="Ex. Belle semaine ! Le chapitre 2 avance bien." aria-label="Petit mot"></textarea><div style="text-align:right;margin-top:8px"><button class="okbtn" data-a="envoyerMot" data-s="${s.id}">Envoyer le mot</button></div>
   ${s.mots.length?`<ul class="feed" style="margin-top:8px">${s.mots.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(m=>`<li><div>${esc(m.text)}</div><span class="when">${rel(m.date)} · ${m.vu?"Vu 👍":"Pas encore vu"}</span></li>`).join("")}</ul>`:""}</section>`;
-  h+=`<section class="card"><h2>À valider</h2>${pend.length?pend.map(j=>`<div class="item"><div><div class="who">${esc(j.t)}</div><div class="what">envoyé ${rel(s.prog[code].jalons[j.id].sent)}</div></div><button class="okbtn" data-a="valider" data-s="${s.id}" data-j="${j.id}">${j.id==="exam"?"Réussi":"Valider"}</button></div>`).join(""):`<p class="empty">Rien en attente.</p>`}</section>`;
+  const er=examReady(s);
+  h+=`<section class="card"><h2>À valider</h2>${er?`<div class="item"><div><div class="who">🎓 Prêt pour son examen</div><div class="what">avisé ${rel(er)} : fais sa demande d'examen</div></div></div>`:""}${pend.length?pend.map(j=>`<div class="item"><div><div class="who">${esc(j.t)}</div><div class="what">envoyé ${rel(s.prog[code].jalons[j.id].sent)}</div></div><button class="okbtn" data-a="valider" data-s="${s.id}" data-j="${j.id}">${j.id==="exam"?"Réussi":"Valider"}</button></div>`).join(""):`<p class="empty">Rien en attente.</p>`}</section>`;
   h+=`</div><div class="pgrid">`;
   h+=`<section class="card"><h2>Sigles</h2>${s.sigles.map((x,i)=>`<div class="item"><div><div class="who"><span class="dotc" style="background:${expCol(x.code)}"></span>${esc(x.code)}</div><div class="what">${x.etat==="reussi"?"Réussi 🏆 le "+fmtY(s.prog[x.code].end):x.etat==="cours"?"En cours":s.prog[x.code]?"Commencé, en attente":"À faire"}</div></div>${x.etat==="afaire"?`<span class="acts"><button class="smallbtn" data-a="activer" data-s="${s.id}" data-i="${i}">Mettre en cours</button>${s.prog[x.code]?"":`<button class="lnk" data-a="retireSigle" data-s="${s.id}" data-i="${i}" aria-label="Retirer ${esc(x.code)}">Retirer</button>`}</span>`:""}</div>`).join("")}
    ${SIGLES.some(c=>!s.sigles.find(x=>x.code===c))?`<div class="addsig"><select id="addSig" aria-label="Sigle à ajouter"><option value="">Ajouter un sigle…</option>${SIGLES.filter(c=>!s.sigles.find(x=>x.code===c)).map(c=>`<option value="${c}">${esc(c)} · ${esc(COURSES[c].titre)}</option>`).join("")}</select><button class="smallbtn" data-a="ajoutSigle" data-s="${s.id}">Ajouter</button></div>`:""}
@@ -999,7 +1027,7 @@ function renderDossier(s){
   if(R.length)h+=`<h3 class="h3">Panthéon</h3><div class="panth">${R.map(c=>`<div class="pz-card" style="border-color:${expCol(c)}"><div style="width:44px;height:44px">${badge(9)}</div><b>${esc(short(c))}</b><small>${fmtY(s.prog[c].end)}</small></div>`).join("")}</div>`;
   h+=`<h3 class="h3">Ligne du temps</h3><div class="weeks">`;weekWalk(s,(on,pz,w)=>{h+=`<span class="wk ${on?"on":pz?"pz":""}" title="Semaine du ${fmt(w)}"></span>`});h+=`</div></section></div>`;
   const acts=s.activity.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
-  h+=`<section class="card"><h2>Activité</h2><p class="sub">Une réaction en un toucher, ${esc(s.prenom)} la verra dans son appli</p>${acts.map(a=>`<div class="item"><div style="flex:1"><div><b>${esc(LAB[a.type]||a.type)}</b> <span class="what">${rel(a.date)}</span></div>${a.text?`<div>${esc(a.text)}</div>`:""}${a.reaction?`<span class="react">${esc(a.reaction)}</span>`:`<details class="rx"><summary>Réagir</summary><div class="chips">${REACTIONS.map((r,i)=>`<button data-a="react" data-s="${s.id}" data-id="${esc(a.id)}" data-r="${i}">${esc(r)}</button>`).join("")}</div></details>`}</div></div>`).join("")||`<p class="empty">Aucune activité pour l'instant.</p>`}</section>`;
+  h+=`<section class="card"><h2>Activité</h2><p class="sub">Une réaction en un toucher, ${esc(s.prenom)} la verra dans son appli</p>${acts.map(a=>`<div class="item"><div style="flex:1"><div><b>${esc(labOf(a))}</b> <span class="what">${rel(a.date)}</span></div>${txtOf(a)?`<div>${esc(txtOf(a))}</div>`:""}${a.reaction?`<span class="react">${esc(a.reaction)}</span>`:`<details class="rx"><summary>Réagir</summary><div class="chips">${REACTIONS.map((r,i)=>`<button data-a="react" data-s="${s.id}" data-id="${esc(a.id)}" data-r="${i}">${esc(r)}</button>`).join("")}</div></details>`}</div></div>`).join("")||`<p class="empty">Aucune activité pour l'instant.</p>`}</section>`;
   h+=`<p class="foot">MathFAD ${VERSION} · Conçu par Claude Leclerc</p></main>`;
   app.innerHTML=netBar()+h;
 }
@@ -1033,10 +1061,13 @@ app.addEventListener("click",e=>{
   if(a==="install"){installPage();return}
   if(view==="eleve"){
     const s=stu(curId);if(!s)return;const cur=curCode(s),p=cur&&s.prog[cur];
-    if(preview&&!["badge","big","fiche","install","finPreview"].includes(a)){toast("Aperçu seulement : c'est "+s.prenom+" qui touche ces boutons");return}
+    if(preview&&!["badge","big","fiche","install","finPreview","oujensuis"].includes(a)){if(a==="question")e.preventDefault();toast("Aperçu seulement : c'est "+s.prenom+" qui touche ces boutons");return}
     if(a==="finPreview"){curId=null;view="prof";profSel=preview;preview=null;render();top0();return}
     if(a==="install"){installPage();return}
-    if(a==="changeCode"){if(confirm("Changer de code ? Tu devras entrer ton code à nouveau.")){logout()}return}
+    if(a==="changeCode"){if(confirm("Te déconnecter ? Tu devras entrer ton code à nouveau.")){logout()}return}
+    if(a==="oujensuis"){ouJenSuis();return}
+    if(a==="question"){addAct(s,"coucou",Q_TXT);op({t:"act",type:"coucou",text:Q_TXT});save();setTimeout(softRender,400);return}
+    if(a==="pretExam"){addAct(s,"coucou",EX_TXT);op({t:"act",type:"coucou",text:EX_TXT});save();render();toast("Ton prof est avisé ! Bonne chance 🎓");return}
     if(a==="maths"){addAct(s,"maths");op({t:"act",type:"maths"});save();render();toast("Noté ! Ta semaine compte 💪")}
     else if(a==="coucou"){sheet(`<h2>👋 Coucou au prof</h2><p class="sub">Un petit mot si tu veux, sinon envoie simplement le coucou.</p><textarea placeholder="Ex. Grosse semaine au travail, je reprends lundi" aria-label="Message facultatif"></textarea>`,d=>{const tx=d.querySelector("textarea").value.trim();addAct(s,"coucou",tx);op({t:"act",type:"coucou",text:tx});save();render();toast("Coucou envoyé à ton prof !")})}
     else if(a==="fier"){let pick=null;const d=sheet(`<h2>⭐ Je suis fier de moi</h2><p class="sub">Qu'est-ce que tu veux souligner ?</p><div class="choice">${FIER.map((f,i)=>`<button type="button" data-i="${i}">${esc(f)}</button>`).join("")}</div><textarea placeholder="Précise si tu veux (ex. 12 pages !)" aria-label="Précision facultative"></textarea>`,d=>{const txt=[pick,d.querySelector("textarea").value.trim()].filter(Boolean).join(" · ");addAct(s,"fier",txt||"Fierté");op({t:"act",type:"fier",text:txt||"Fierté"});save();render();toast("Bravo ! ⚡ en plus")});
@@ -1052,7 +1083,11 @@ app.addEventListener("click",e=>{
     if(a==="filter"){filter=t.dataset.f;render()}
     else if(a==="ouvrir"){profSel=s.id;render();top0()}
     else if(a==="retour"){profSel=null;render();top0()}
-    else if(a==="valider"){const code=curCode(s)||dispCode(s),j=s.prog[code].jalons[t.dataset.j];j.status="valide";j.valid=iso(new Date());if(t.dataset.j==="exam")finishSigle(s,code);op({t:"valider",eleve:s.id,j:t.dataset.j});save();render();toast("Validé pour "+s.prenom+" ✅")}
+    else if(a==="valider"){const code=curCode(s)||dispCode(s),j=s.prog[code].jalons[t.dataset.j];j.status="valide";j.valid=iso(new Date());op({t:"valider",eleve:s.id,j:t.dataset.j});
+      let msg="Validé pour "+s.prenom+" ✅";
+      if(t.dataset.j==="exam"){finishSigle(s,code);const ni=s.sigles.findIndex(x=>x.etat==="afaire");if(ni>=0){startSigle(s,ni);op({t:"activer",eleve:s.id,code:s.sigles[ni].code});msg="Réussi ! "+s.prenom+" part vers "+short(s.sigles[ni].code)+" ⛵"}}
+      save();render();toast(msg)}
+    else if(a==="coucouTous"){coucouTous()}
     else if(a==="react"){const it=s.activity.find(x=>x.id===t.dataset.id);if(it){it.reaction=REACTIONS[+t.dataset.r];op({t:"reagir",eleve:s.id,id:it.id,r:it.reaction});save();render();toast("Réaction envoyée à "+s.prenom)}}
     else if(a==="envoyerMot"){const v=document.getElementById("motTxt").value.trim();if(!v){toast("Écris ton mot d'abord");return}s.mots.push({id:"m"+Date.now(),date:iso(new Date()),text:v,vu:false});op({t:"mot",eleve:s.id,text:v});save();render();toast("Mot envoyé à "+s.prenom+" ✉️")}
     else if(a==="statut"){const k=t.dataset.k;if(k===s.statut)return;
@@ -1087,6 +1122,29 @@ app.addEventListener("submit",e=>{
   const msg="Salut "+p+" ! Voici ton appli MathFAD : "+APP_URL+" Ton code : "+code+" (garde-le, il est juste à toi).";
   newMsg=`${esc(p)} est inscrit. Son code : <span class="code">${esc(code)}</span><br><a class="teamsbtn" style="margin-top:8px;display:inline-block" href="${esc("https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(em)+"&message="+encodeURIComponent(msg))}">Lui envoyer le lien et son code sur Teams ↗</a>`;document.getElementById("newcode").innerHTML=newMsg;
 });
+function ouJenSuis(){
+  const i=[...document.querySelectorAll('input[data-a="step"]')].find(x=>!x.checked);
+  const el=i?i.closest(".step"):document.querySelector(".jal:last-of-type");if(!el)return;
+  const d=el.closest("details");if(d)d.open=true;
+  el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");
+  if(!i)toast("Toutes tes cases sont cochées ! Direction l'examen 🎓");
+}
+function installAsk(){
+  if(MODE!=="eleve"||!LIVE||preview||standalone||view!=="eleve"||ls.get("mathfad-inst-vu")||document.querySelector(".sheet"))return;
+  ls.set("mathfad-inst-vu","1");
+  const d=document.createElement("div");d.className="sheet";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="box"><h2>📲 Mets MathFAD sur ton cell</h2><p class="sub">Installe l'appli sur ton écran d'accueil : elle s'ouvrira d'un seul toucher, comme une vraie appli, et ton code restera mémorisé.</p><div class="row"><button class="ghost" data-x="no">Plus tard</button><button class="big-btn" style="font-size:1rem;min-height:48px;padding:12px" data-x="ok">Montre-moi comment</button></div></div>`;
+  d.addEventListener("click",e=>{if(e.target===d||e.target.dataset.x==="no")d.remove();if(e.target.dataset.x==="ok"){d.remove();installPage()}});
+  document.body.appendChild(d);
+}
+function coucouTous(){
+  const L=inactifs14();if(!L.length){toast("Aucun élève inactif depuis 14 jours");return}
+  const d=document.createElement("div");d.className="sheet";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="box"><h2>👋 Coucou aux inactifs</h2><p class="sub">Élèves sans activité depuis 14 jours ou plus. Chaque bouton ouvre Teams avec un message déjà écrit : tu l'envoies, puis tu passes au suivant.</p><ul class="inlist">${L.map(s=>{const l=lastActive(s);return`<li><span><b>${esc(s.prenom)}${s.nom?" "+esc(s.nom):""}</b><br><span class="gpetit">${l?rel(l):"jamais actif"}</span></span>${emailOf(s)?`<a class="teamsbtn" href="${esc(teamsUrl(s))}" target="_blank" rel="noopener">Ouvrir Teams ↗</a>`:`<span class="gpetit">Adresse Teams pas encore trouvée</span>`}</li>`}).join("")}</ul><div class="row"><button class="ghost" data-x="no">Fermer</button></div></div>`;
+  d.addEventListener("click",e=>{if(e.target===d||e.target.dataset.x==="no")d.remove();const a=e.target.closest("a.teamsbtn");if(a){const li=a.closest("li");li.classList.add("fait");a.textContent="Ouvert ✓"}});
+  document.body.appendChild(d);
+}
+const inactifs14=()=>S.students.filter(s=>!s.archived&&s.statut==="cours"&&daysAgo(lastActive(s)||s.start)>=14).sort((a,b)=>a.prenom.localeCompare(b.prenom,"fr"));
 function fiche(f){
   const d=document.createElement("div");d.className="sheet";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
   const annexe=[["Domaine","Intervalle de tous les x par lesquels passe la fonction, de gauche à droite.","[-8, 9]"],["Image (codomaine)","Intervalle de tous les y par lesquels passe la fonction, de bas en haut.","[-2, 3]"],["Croissance","La fonction monte en se déplaçant de gauche à droite (intervalle en x).","[0, 2]"],["Décroissance","La fonction descend en se déplaçant de gauche à droite (intervalle en x).","[-8, 0] U [4, 9]"],["Constance","La fonction ne varie pas (intervalle en x).","[2, 4]"],["Minimum","Le point le plus bas (sur l'axe des y).","{-2}"],["Maximum","Le point le plus haut (sur l'axe des y).","{3}"],["Ordonnée à l'origine","Où la fonction croise l'axe des y (valeur de y quand x vaut 0).","{-1} ou (0, -1)"],["Zéro (abscisse à l'origine)","Où la fonction croise l'axe des x (valeur de x quand y vaut 0).","{-4, 1, 5}"],["Positive","La fonction est au-dessus de l'axe des x (intervalle en x).","[-8, -4] U [1, 5]"],["Négative","La fonction est en dessous de l'axe des x (intervalle en x).","[-4, 1] U [5, 9]"]];
@@ -1113,7 +1171,7 @@ function setNet(v){if(net===v)return;net=v;const b=document.getElementById("netb
 function netBar(){return LIVE&&net!=="ok"?`<div id="netbar" class="netbar" role="status">Hors connexion. Tes actions sont gardées et seront envoyées dès le retour du réseau.</div>`:`<span id="netbar"></span>`}
 function authFail(r){
   const e=String(r.erreur||"");
-  if(e==="Mot de passe invalide"){PW=null;ss.set("mathfad-pw",null);loadErr="Mot de passe invalide.";render();return true}
+  if(e==="Mot de passe invalide"){PW=null;ss.set("mathfad-pw",null);ls.set("mathfad-pw-garde",null);loadErr="Mot de passe invalide.";render();return true}
   if(e==="Code inconnu"){CODE=null;ls.set("mathfad-code",null);ls.set(KEY+"-cache",null);Q=[];persistQ();S.students=[];loadErr="Ce code ne fonctionne pas. Vérifie-le avec ton prof.";render();return true}
   return false;
 }
@@ -1149,7 +1207,7 @@ function softRender(){
   const y=scrollY;render();scrollTo(0,y);
 }
 function logout(){
-  if(MODE==="prof"){PW=null;ss.set("mathfad-pw",null)}else{CODE=null;ls.set("mathfad-code",null);ls.set(KEY+"-cache",null);Q=[];persistQ()}
+  if(MODE==="prof"){PW=null;ss.set("mathfad-pw",null);ls.set("mathfad-pw-garde",null)}else{CODE=null;ls.set("mathfad-code",null);ls.set(KEY+"-cache",null);Q=[];persistQ()}
   S.students=[];loaded=false;loadErr="";profSel=null;render();top0();
 }
 function copy(t){try{navigator.clipboard.writeText(t)}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();document.execCommand("copy");x.remove()}}
@@ -1175,12 +1233,13 @@ function codeScreen(){
 function loginScreen(){
   entry(`<form class="card ent" id="fPw"><h1>Vue prof</h1><p class="sub">Le mot de passe que tu as choisi dans ta feuille Google.</p>
    <label for="inPw">Mot de passe</label><input id="inPw" type="password" autocomplete="current-password">
+   <label class="keep"><input type="checkbox" id="inKeep" ${standalone?"checked":""}> Rester connecté sur cet appareil</label>
    ${loadErr?`<p class="err" role="alert">${esc(loadErr)}</p>`:""}<button class="big-btn" type="submit">Entrer</button></form>`);
   const f=document.getElementById("fPw"),i=document.getElementById("inPw");
   f.addEventListener("submit",async e=>{e.preventDefault();const v=i.value;if(!v)return;const b=f.querySelector("button");b.disabled=true;b.textContent="Un instant…";
     try{const r=await call({role:"prof",motDePasse:v,action:"liste"});
       if(!r.ok){loadErr=r.erreur==="Mot de passe invalide"?"Mot de passe invalide.":String(r.erreur);return loginScreen()}
-      PW=v;ss.set("mathfad-pw",v);loadErr="";S.students=r.eleves;loaded=true;view="prof";render();top0();gLoad();
+      PW=v;ss.set("mathfad-pw",v);ls.set("mathfad-pw-garde",document.getElementById("inKeep")&&document.getElementById("inKeep").checked?v:null);loadErr="";S.students=r.eleves;loaded=true;view="prof";render();top0();gLoad();
     }catch(err){loadErr="Pas de connexion pour l'instant. Réessaie dans un moment.";loginScreen()}});
   i.focus();
 }
